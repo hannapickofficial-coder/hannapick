@@ -16,12 +16,12 @@ A.equal(L.purchaseRows([paid], '가')[1][6], ''); A.equal(L.purchaseRows([{ ...p
 const s = L.settle([paid, O(2, 'x', 5)]); A.equal(s.sales, 63000); A.equal(s.cost, 2000); A.equal(s.margin, 61000); A.equal(s.pending, 1);
 A.match(L.guessCols(['받는분성명', '받는분전화번호', '받는분 우편번호', '받는분주소(전체, 분할)', '품목명', '운임구분']), /받는분성명=recipient\n받는분전화번호=phone\n받는분 우편번호=zip\n받는분주소\(전체, 분할\)=address\n품목명=goods\n운임구분=$/);
 const cjo = { ...paid, memo: '문앞', order_items: [{ ...paid.order_items[0], route: 'cj' }] }, cj = L.shipRows([cjo], 'cj', L.DEFAULT_ADMIN.cols_cj);
-A.deepEqual(cj, [['기타1', '받는분성명', '받는분전화번호', '받는분주소(전체, 분할)', '배송메세지1', '운송장번호'], ['N1', '김하나', '010-1234-5678', '서울 강남구 1층', '문앞', '']]);
+A.deepEqual(cj, [['닉네임', '받는분성명', '받는분전화번호', '받는분주소(전체, 분할)', '배송메세지1', '운송장번호'], ['봄이', '김하나', '010-1234-5678', '서울 강남구 1층', '문앞', '']]);
 A.equal(L.matchTracking([cj[0], [...cj[1].slice(0, 5), '6890-1234-5678']], [cjo], 'cj').ok[0].tracking, '689012345678');
 A.equal(L.matchTracking([cj[0], ['', ...cj[1].slice(1, 5), '6890']], [cjo], 'cj').ok.length, 1);
 A.equal(L.guessCols(cj[0]), L.DEFAULT_ADMIN.cols_cj);
-const j1 = { ...cjo, id: 1 }, j2 = { ...cjo, id: 2, order_no: 'N2', combined_with: 1 }, jr = L.shipRows([j2, j1], 'cj', L.DEFAULT_ADMIN.cols_cj); A.equal(jr.length, 2); A.equal(jr[1][0], 'N1, N2');
-A.equal(L.matchTracking([cj[0], [...jr[1].slice(0, 5), '77']], [j1, j2], 'cj').ok.length, 2); A.equal(L.matchTracking([cj[0], ['N1', ...jr[1].slice(1, 5), '77']], [j1, j2], 'cj').ok.length, 1);
+const j1 = { ...cjo, id: 1 }, j2 = { ...cjo, id: 2, order_no: 'N2', combined_with: 1 }, jr = L.shipRows([j2, j1], 'cj', L.DEFAULT_ADMIN.cols_cj); A.equal(jr.length, 2); A.equal(jr[1][0], '봄이');
+A.equal(L.matchTracking([cj[0], [...jr[1].slice(0, 5), '77']], [j1, j2], 'cj').ok.length, 2); A.equal(L.guessCols(['기타1', '주문번호']), '기타1=nickname\n주문번호=order_no'); A.equal(L.matchTracking([cj[0], ['N1', ...jr[1].slice(1, 5), '77']], [j1, j2], 'cj').ok.length, 1);
 A.equal(L.shipRows([j1, { ...j2, addr1: '부산' }], 'cj', L.DEFAULT_ADMIN.cols_cj).length, 3); A.equal(L.quote(S, 5000, '06236', null, true).total, 5000);
 A.deepEqual(['normal', 'island', 'free', 'combined'], [L.quote(S, 5000, '06236'), L.quote(S, 5000, '06236', null, false, true), L.quote(S, 100000, '63100'), L.quote(S, 5000, '63100', null, true)].map(q => q.type));
 for (const u of ['https://youtu.be/abcdefghijk?si=1', 'https://www.youtube.com/watch?v=abcdefghijk&t=1', 'https://youtube.com/live/abcdefghijk?feature=share', 'abcdefghijk']) A.equal(L.youtubeId(u), 'abcdefghijk'); A.equal(L.youtubeId('https://tiktok.com/@a/live'), '');

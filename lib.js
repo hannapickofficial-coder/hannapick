@@ -14,7 +14,7 @@
     islands: [[22386,22388],[23004,23010],[23100,23116],[23124,23136],[32133,32133],[33411,33411],[40200,40240],[46768,46771],[52570,52571],[53031,53033],[53089,53104],[54000,54000],[56347,56349],[57068,57069],[58760,58762],[58800,58810],[58816,58818],[58826,58826],[58832,58832],[58839,58841],[58843,58866],[58953,58958],[59102,59103],[59106,59106],[59127,59127],[59129,59129],[59137,59145],[59149,59170],[59421,59421],[59531,59531],[59551,59551],[59563,59563],[59568,59568],[59650,59650],[59766,59766],[59781,59790],[63000,63644]]
   };
   const COLS = '받는분성명=recipient\n받는분전화번호=phone\n받는분우편번호=zip\n받는분주소=address\n품목명=goods\n수량=qty\n배송메시지=memo\n주문번호=order_no';
-  const COLS_CJ = '기타1=order_no\n받는분성명=recipient\n받는분전화번호=phone\n받는분주소(전체, 분할)=address\n배송메세지1=memo\n운송장번호=';   // 한나픽 CJ 택배 양식
+  const COLS_CJ = '닉네임=nickname\n받는분성명=recipient\n받는분전화번호=phone\n받는분주소(전체, 분할)=address\n배송메세지1=memo\n운송장번호=';   // 한나픽 CJ 택배 양식
   const DEFAULT_ADMIN = { vendor_opts: { '라릴라': { format: 'list', rate: 70 } }, vendors: ['라릴라', '마리노블', '제평'], tpl_call: '{목록} 주문확인됐어요💙 프로필 링크에서 닉네임 적고 주문서 작성해 주세요', tpl_paid: '{목록} 입금확인 완료💙 예쁘게 보내드릴게요', cols_hanjin: COLS, cols_cj: COLS_CJ };
 
   const youtubeId = u => (String(u).trim().match(/(?:youtu\.be\/|[?&]v=|\/live\/|\/shorts\/)([\w-]{11})/) || String(u).trim().match(/^([\w-]{11})$/) || [])[1] || '';
@@ -95,12 +95,12 @@
   function shipRows(orders, route, cols) {
     const c = parseCols(cols), list = parcels(orders.filter(o => !o.needs_check), route);
     return [c.map(x => x[0]), ...list.map(os => { const o = os[0], it = os.flatMap(o => readyItems(o, route)), v = {
-      recipient: o.recipient, phone: phoneFmt(o.phone), zip: o.zip, addr1: o.addr1, addr2: o.addr2, address: `${o.addr1} ${o.addr2}`.trim(), memo: [...new Set(os.map(o => o.memo).filter(Boolean))].join(' / '), order_no: os.map(o => o.order_no).join(', '), nickname: o.nickname,
+      recipient: o.recipient, phone: phoneFmt(o.phone), zip: o.zip, addr1: o.addr1, addr2: o.addr2, address: `${o.addr1} ${o.addr2}`.trim(), memo: [...new Set(os.map(o => o.memo).filter(Boolean))].join(' / '), order_no: os.map(o => o.order_no).join(', '), nickname: [...new Set(os.map(o => o.nickname))].join(', '),
       goods: it.map(i => `${i.no}번 ${i.name} ${i.option}${i.qty > 1 ? ' x' + i.qty : ''}`).join(' / '), qty: it.reduce((s, i) => s + i.qty, 0), one: 1 };
       return c.map(x => x[1] ? v[x[1]] ?? '' : ''); })];
   }
   function guessCols(headers) {
-    const rules = [[/주문번호|고객주문|관리번호|^기타1$/, 'order_no'], [/보내|송하|발송인|운임|박스|타입/, ''], [/우편/, 'zip'], [/상세주소/, 'addr2'], [/주소/, 'address'], [/전화|연락|휴대|핸드폰/, 'phone'], [/메시지|메세지|메모|요청|특기/, 'memo'], [/품목|상품|품명|내품|물품명/, 'goods'], [/수량/, 'qty'], [/받는|수하|수취|성명|고객명/, 'recipient']];
+    const rules = [[/닉네임|^기타1$/, 'nickname'], [/주문번호|고객주문|관리번호/, 'order_no'], [/보내|송하|발송인|운임|박스|타입/, ''], [/우편/, 'zip'], [/상세주소/, 'addr2'], [/주소/, 'address'], [/전화|연락|휴대|핸드폰/, 'phone'], [/메시지|메세지|메모|요청|특기/, 'memo'], [/품목|상품|품명|내품|물품명/, 'goods'], [/수량/, 'qty'], [/받는|수하|수취|성명|고객명/, 'recipient']];
     const seen = new Set();
     return headers.filter(h => String(h ?? '').trim()).map(h => { const f = (rules.find(r => r[0].test(h)) || [0, ''])[1]; const use = f && !seen.has(f) ? f : ''; seen.add(use); return `${String(h).trim()}=${use}`; }).join('\n');
   }
