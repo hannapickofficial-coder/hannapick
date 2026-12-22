@@ -21,13 +21,14 @@
   // 같은 종류의 알림을 글자 수 안에서 한 댓글로 묶음 (이름, 연락처, 금액은 넣지 않음)
   function commentChunk(list, tpl, max) {
     const kind = list[0].kind, t = (kind === 'paid' ? tpl.tpl_paid : tpl.tpl_call), used = [], parts = [], len = s => [...s].length; let text = '';
-    for (const x of list) { if (x.kind !== kind) continue; const nick = x.nick.replace(/\s+/g, ' ').replace(/^@/, '').slice(0, 40), p = kind === 'paid' ? `${nick}님` : `${nick}님 ${x.no}번${x.option && x.option !== 'FREE' ? ' ' + x.option.slice(0, 30) : ''}${x.qty > 1 ? ` ${x.qty}개` : ''}`;
+    for (const x of list) { if (x.kind !== kind) continue; const nick = x.nick.replace(/\s+/g, ' ').replace(/^@/, '').slice(0, 40), p = kind === 'paid' ? nim(nick) : `${nim(nick)} ${x.no}번${x.option && x.option !== 'FREE' ? ' ' + x.option.slice(0, 30) : ''}${x.qty > 1 ? ` ${x.qty}개` : ''}`;
       if (parts.includes(p)) { used.push(x); continue; } const next = t.includes('{목록}') ? t.replace('{목록}', () => [...parts, p].join(', ')) : `${[...parts, p].join(', ')} ${t}`; if (used.length && len(next) > max) break; parts.push(p); used.push(x); text = [...next].slice(0, max).join(''); }
     return { text, used };
   }
 
   // 닉네임 비교: 띄어쓰기, 대소문자, 앞의 @만 무시 (점과 밑줄은 다른 사람일 수 있어 그대로 비교)
   const nickKey = s => String(s ?? '').normalize('NFC').toLowerCase().replace(/\s/g, '').replace(/^@/, '');
+  const nim = s => /님$/.test(s) ? s : s + '님';
   const digits = s => String(s ?? '').replace(/\D/g, '');
   const isIsland = (shop, zip) => /^\d{5}$/.test(zip || '') && shop.islands.some(([a, b]) => +zip >= a && +zip <= b);
   const SHIP_TYPE = { normal: '일반', island: '도서산간', free: '무료배송', combined: '합배송', welcome: '웰컴무배', manual: '직접 입력' };
@@ -155,6 +156,6 @@
     s.margin = s.sales - s.cost;
     return s;
   }
-  const api = { DEFAULT_SHOP, DEFAULT_ADMIN, youtubeId, commentChunk, SHIP_TYPE, nickKey, digits, isIsland, quote, phoneFmt, parseBank, matchDeposits, parseCols, parcels, shipRows, guessCols, matchTracking, splitOption, purchaseList, purchaseItems, purchaseRows, settle, readyItems };
+  const api = { DEFAULT_SHOP, DEFAULT_ADMIN, youtubeId, commentChunk, SHIP_TYPE, nickKey, nim, digits, isIsland, quote, phoneFmt, parseBank, matchDeposits, parseCols, parcels, shipRows, guessCols, matchTracking, splitOption, purchaseList, purchaseItems, purchaseRows, settle, readyItems };
   if (typeof module !== 'undefined') module.exports = api; else root.HP = api;
 })(typeof window !== 'undefined' ? window : globalThis);

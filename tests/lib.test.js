@@ -34,6 +34,7 @@ A.deepEqual(['블랙 M', '차콜 FREE', '아이보리', '카멜 55', 'FREE', '�
 const PR = [{ id: 1, code: 'T1', name: '니트' }], li = (o, x) => ({ id: 1, product_id: 1, no: 1, name: '니트', option: '블랙 M', qty: 1, price: 29000, cost: null, vendor: '라릴라', route: 'cj', ship_status: 'ready', ...x }), lo = x => ({ ...paid, order_items: [li(0, x)] });
 const pl = L.purchaseList([lo(), lo({ qty: 2, ship_status: 'shipped' }), lo({ ship_status: 'backorder' }), lo({ option: '블랙 L', cost: 21750 }), { ...lo(), pay_status: 'refunded' }], '라릴라', [{ vendor: '라릴라', name: '추가', code: 'X9', option: '크림', qty: 5, price: 10000 }], PR, 70);
 A.deepEqual(pl.map(l => [l.code, l.color, l.size, l.qty, l.cost, l.back]), [['T1', '블랙', 'M', 3, 20300, false], ['T1', '블랙', 'L', 1, 21750, false], ['X9', '크림', 'F', 5, 7000, false], ['T1', '블랙', 'M', 1, 20300, true]]);
+A.equal(L.nim('연습손님'), '연습손님'); A.equal(L.nim('봄이'), '봄이님');
 const sql = require('node:fs').readFileSync(__dirname + '/../supabase/schema.sql', 'utf8'), seed = k => JSON.parse(sql.match(new RegExp(`\\('${k}', '(\\{.*?\\})'\\)`))[1].replace(/''/g, "'"));
 A.deepEqual(seed('admin'), L.DEFAULT_ADMIN); A.deepEqual(seed('shop'), L.DEFAULT_SHOP);
 console.log('계산 테스트 통과');

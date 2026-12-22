@@ -24,7 +24,7 @@ async function loadMine(tell) {
   const nick = $('mynick').value.trim(); if (!nick) return;
   const r = await A.rpc('get_claims', { p_nick: nick }), before = JSON.stringify(mine); mine = r; $('nickname').value = nick;
   if (before !== JSON.stringify(mine)) rid = A.uuid();
-  $('nmsg').textContent = mine.length ? `${nick}님, 호명된 상품이 ${mine.length}개 있어요. 나눠서 주문해도 받는 곳이 같으면 배송비는 한 번만 받아요.` : `${nick}님으로 호명된 상품이 아직 없어요. 라이브에서 쓰는 닉네임과 똑같이 적었는지 확인해 주세요.`;
+  $('nmsg').textContent = mine.length ? `${L.nim(nick)}, 호명된 상품이 ${mine.length}개 있어요. 나눠서 주문해도 받는 곳이 같으면 배송비는 한 번만 받아요.` : `'${nick}' 닉네임으로 호명된 상품이 아직 없어요. 라이브에서 쓰는 닉네임과 똑같이 적었는지 확인해 주세요.`;
   pickMine(); if (tell && mine.length) $('cartsec').scrollIntoView({ behavior: 'smooth' });
 }
 const pickMine = () => { cart = mine.filter(c => !skip.has(c.id)).map(c => ({ p: c, v: { name: c.option }, qty: c.qty, claim: c.id })); draw(); };
