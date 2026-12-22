@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HANNA PICK 주문서</title>
+<meta name="description" content="한나픽 라이브 상품 주문서와 주문조회">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css"><link rel="stylesheet" href="style.css">
+<style>
+.wrap{max-width:760px;margin:auto;padding:0 16px}
+header{background:var(--main);color:#fff}header .wrap{padding-top:22px}
+h1{font-size:34px;line-height:1.1;letter-spacing:-.02em;font-weight:800}header p{margin-top:6px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.top a{color:#fff;min-height:44px;flex:none;text-underline-offset:4px}
+nav{display:flex;gap:22px;margin-top:16px}nav button{background:none;border:0;border-bottom:4px solid transparent;border-radius:0;color:#dfe4ff;padding:0 2px;min-height:48px}nav [aria-selected=true]{color:#fff;border-color:var(--tag)}
+section{padding:26px 0}section+section{border-top:1px solid var(--line)}h2{font-size:22px;line-height:1.3}
+.pickno{display:flex;align-items:center;gap:14px}.pickno input{width:122px;height:84px;font-size:46px;font-weight:800;text-align:center;border:3px solid var(--ink);border-radius:12px;background:var(--tag);padding:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px 12px;margin-top:20px}
+.card{all:unset;box-sizing:border-box;cursor:pointer;display:block;position:relative}.card:focus-visible{outline:3px solid #8fa1ff;outline-offset:3px;border-radius:10px}
+.ph{aspect-ratio:5/6;width:100%;object-fit:cover;border-radius:10px;background:var(--soft);display:block}
+.no{position:absolute;left:8px;top:8px;background:var(--tag);font-weight:800;font-size:22px;line-height:1;padding:7px 10px;border-radius:6px}.card b{display:block;margin-top:8px;line-height:1.35}.card.out{opacity:.5;cursor:default}
+details{border-bottom:1px solid var(--line)}summary{cursor:pointer;font-weight:600;padding:12px 0}details p{white-space:pre-line;padding-bottom:14px;color:var(--sub)}
+.line{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.line img{width:52px;height:62px;object-fit:cover;border-radius:6px;background:var(--soft)}
+.qty{display:flex;align-items:center}.qty button{padding:0;width:44px}.qty span{min-width:34px;text-align:center;font-weight:700}
+.f{display:grid;gap:16px;margin-top:16px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.zip{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.opts button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.zip>#mynick{min-height:56px;font-size:20px;font-weight:700;border:3px solid var(--ink)}.zip>#mynick+button{min-height:56px}#nicksec h2{margin-bottom:10px}#nmsg{margin-top:10px;font-size:16px}
+.ships{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 8px}.ships label.ck{display:block;position:relative;text-align:center;border:1px solid #b9bcc9;border-radius:8px;padding:12px 4px;font-size:15px;line-height:1.4;cursor:pointer}.ships label.ck:has(:disabled){cursor:default}.ships input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:inherit}.ships label b{display:block;font-size:18px}.ships label:has(:focus-visible){outline:3px solid #8fa1ff}.ships label:has(:checked){border:2px solid var(--main);background:#eef1ff}label.ck:has(:disabled){background:var(--soft);color:var(--sub);border-color:var(--line)}label.ck:has(:checked:disabled){background:#eef1ff;color:var(--ink);border-color:var(--main)}#before{background:#fde4e1;border-radius:8px;padding:14px 16px;margin-bottom:12px}#before p{white-space:pre-line;margin-top:4px}#ben{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-top:14px}#ben b{display:block}.sum{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:18px 0}.sum b{font-size:24px}.sum>:nth-child(even){text-align:right}
+#bar{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);z-index:5}#bar .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:10px;padding-bottom:10px}#bar b{font-size:22px;line-height:1.2;display:block}#bar button{min-height:52px}
+.done{background:var(--soft);border-radius:12px;padding:18px;margin:16px 0}.done b{font-size:22px;display:block}.ord{border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px}.st{font-weight:700;color:var(--main)}.st.x{color:var(--sub)}.ord li{margin:8px 0}.ord ul{padding:0;list-style:none;margin:8px 0}
+footer{background:var(--soft);padding:22px 0 30px;white-space:pre-line}.err{color:var(--warn);font-weight:600}
+@media(max-width:420px){.two{grid-template-columns:1fr}}
+</style></head><body>
+<div class="demo" id="demo" hidden>연습 화면 · 상품과 주문은 예시이며 실제로 접수되지 않아요</div>
+<header><div class="wrap"><div class="top"><div><h1 id="name">HANNA PICK</h1><p id="intro"></p></div><a id="contact" target="_blank" rel="noopener" hidden>문의하기</a></div>
+<nav role="tablist"><button role="tab" data-v="order" aria-selected="true">주문하기</button><button role="tab" data-v="lookup" aria-selected="false">주문조회</button></nav></div></header>
+<main class="wrap" id="order">
+  <section id="nicksec" hidden><form id="nform"><label for="mynick"><h2>라이브 닉네임을 적어주세요</h2></label><div class="zip"><input id="mynick" maxlength="40" autocomplete="off" required><button class="pri">내 상품 보기</button></div></form><p id="nmsg" class="sub" role="status"></p></section>
+  <section id="picksec" hidden><div class="pickno"><input id="pick" inputmode="numeric" maxlength="4" aria-label="상품 번호" placeholder="번호"><div><h2>몇 번 상품이에요?</h2><p class="sub" id="pickmsg">번호를 적으면 바로 찾아드려요</p></div></div><div class="grid" id="grid"><p>상품을 불러오고 있어요.</p></div></section>
+  <section id="notices"></section>
+  <form id="form" novalidate>
+    <section id="cartsec"><h2 id="carth">담은 상품</h2><div id="cart"></div></section>
+    <section><h2>주문하는 분</h2><div class="f"><div class="two"><label>라이브 닉네임<input id="nickname" maxlength="40" required></label><label>입금자명 <small>닉네임과 다를 때만</small><input id="depositor" maxlength="40"></label></div></div></section>
+    <section><h2>받는 곳</h2><div class="f"><div class="two"><label>받는분 이름<input id="recipient" maxlength="40" autocomplete="name" required></label><label>연락처<input id="phone" type="tel" inputmode="tel" maxlength="14" autocomplete="tel" placeholder="010-0000-0000" required></label></div>
+      <div class="zip"><label>우편번호<input id="zip" inputmode="numeric" maxlength="5" autocomplete="postal-code" required></label><button type="button" id="findzip">주소 찾기</button></div>
+      <label>주소<input id="addr1" maxlength="150" autocomplete="address-line1" required></label><label>상세주소<input id="addr2" maxlength="100" autocomplete="address-line2"></label><label>배송 메모 <small>선택</small><input id="memo" maxlength="100" placeholder="예) 문 앞에 놓아주세요"></label><label>한나픽에 요청사항 <small>선택</small><input id="request" maxlength="200"></label>
+      <label class="ck"><input type="checkbox" id="remember">이 휴대폰에 배송지 저장</label></div></section>
+    <section><h2>배송비</h2><div class="ships num" id="ships" role="radiogroup" aria-label="배송비"></div><p class="sub" id="shipmsg"></p></section>
+    <section><h2>결제 <small>계좌이체</small></h2><div class="f"><div class="zip"><label>쿠폰<input id="coupon" maxlength="30"></label><button type="button" id="usecoupon">적용</button></div><p id="couponmsg" class="sub" role="status" hidden></p></div>
+      <div id="ben"></div><div class="sum num" id="sum"></div><div id="before" hidden><b>결제 전에 확인해 주세요</b><p></p></div><details><summary>개인정보 수집·이용 안내</summary><p id="privacy"></p></details><label class="ck"><input type="checkbox" id="agree">개인정보 수집·이용에 동의합니다</label><p class="err" id="err" role="alert"></p></section>
+  </form>
+</main>
+<main class="wrap" id="lookup" hidden><section><h2>주문조회</h2><form id="lform" class="f"><label>연락처<input id="lphone" type="tel" inputmode="tel" maxlength="14" required></label><label>받는분 이름<input id="lname" maxlength="40" required></label><button class="pri">조회하기</button></form><div id="lres" role="status"></div></section></main>
+<div id="bar" hidden><div class="wrap"><div class="num"><small id="barsub"></small><b id="bartot"></b></div><button class="pri" id="go">주문하기</button></div></div>
+<footer><div class="wrap sub" id="biz"></div></footer>
+<dialog id="dlg"></dialog><p id="toast" role="status" popover="manual"></p>
+<script src="config.js"></script><script src="lib.js"></script><script src="demo.js"></script><script src="vendor/supabase.js"></script><script src="api.js"></script><script src="shop.js"></script>
+</body></html>
