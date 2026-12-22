@@ -5,5 +5,5 @@
 window.HP_CONFIG = {
   url: 'https://rodegxojeubugnqyriqp.supabase.co',
   key: 'sb_publishable_tfNBBszmWwJ7WQV4OOYGCw_0DFzuTec',
-  google_client_id: ''
+  google_client_id: '986901109776-4020m10q1lvd76rcrah8tdbtri0irrnh.apps.googleusercontent.com'
 };
