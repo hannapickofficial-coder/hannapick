@@ -303,5 +303,8 @@ $('live').onchange = e => { liveId = e.target.value; draw(); }; $('days').onchan
 $('demo').hidden = !A.demo; $('reset').onclick = () => { A.reset(); liveId = ''; load(); }; $('out').onclick = async () => { await A.logout(); location.reload(); };
 async function start() { const ok = await A.isAdmin(); $('login').hidden = ok; $('app').hidden = !ok; if (ok) await load(); return ok; }
 $('login').onsubmit = async e => { e.preventDefault(); $('lerr').textContent = ''; try { await A.login($('email').value, $('pw').value); if (!await start()) $('lerr').textContent = '이 계정은 관리자로 등록되어 있지 않아요.'; } catch (er) { $('lerr').textContent = er.message; } };
+const showSign = on => { $('sign').hidden = !on; $('login').hidden = on; $('serr').textContent = ''; };
+$('tosign').onclick = () => showSign(true); $('tologin').onclick = () => showSign(false);
+$('sign').onsubmit = async e => { e.preventDefault(); const m = (t, ok) => { $('serr').textContent = t; $('serr').className = ok ? '' : 'danger'; }; if ($('s_pw').value !== $('s_pw2').value) return m('비밀번호 두 칸이 서로 달라요.'); $('s_go').disabled = true; try { await A.signup($('s_email').value.trim(), $('s_pw').value); $('s_pw').value = $('s_pw2').value = ''; m('신청됐어요. 승인이 끝나면 로그인할 수 있어요.', true); } catch (x) { m(x.message); } finally { $('s_go').disabled = false; } };
 window.reloadData = load; start().catch(e => { $('login').hidden = false; $('lerr').textContent = e.message; });
 }

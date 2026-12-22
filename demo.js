@@ -54,7 +54,7 @@ window.HPDemo = function (uuid, fail) {
   const run = f => async (...a) => { load(); try { const r = f(...a); save(); return r == null ? r : copy(r); } catch (e) { throw fail(e); } };
   let inn = true;
   return {
-    rpc: run((n, a) => R[n](a || {})), login: async () => { inn = true; }, logout: async () => { inn = false; }, isAdmin: async () => inn,
+    rpc: run((n, a) => R[n](a || {})), login: async () => { inn = true; }, signup: async () => {}, logout: async () => { inn = false; }, isAdmin: async () => inn,
     list: run((t, o = {}) => t === 'orders' ? d.orders.map(x => ({ ...x, order_items: d.order_items.filter(i => i.order_id === x.id) })) : d[t]),
     insert: run((t, rows, dd) => { const add = [].concat(rows).filter(r => !dd || !d[t].some(x => x[dd] === r[dd])).map(r => ({ id: ++d.n2, is_active: true, is_open: true, state: 'open', ...r })); if (t === 'products' && add.some(a => d.products.some(p => p.live_id === a.live_id && p.no === a.no))) throw 'products_live_id_no_key'; if (t === 'claims' && add.some(a => d.claims.some(c => c.state === 'open' && c.live_id === a.live_id && c.variant_id === a.variant_id && L.nickKey(c.nickname) === L.nickKey(a.nickname)))) throw 'claims_live_id'; if (t === 'benefits' && add.some(a => d.benefits.some(b => L.nickKey(b.nickname) === L.nickKey(a.nickname)))) throw 'benefits_nick_key'; d[t].push(...add); return add; }),
     update: run((t, m, p) => { const r = d[t].filter(x => hit(x, m)); r.forEach(x => { Object.assign(x, p); if (t === 'orders') total(x); }); return r; }),
