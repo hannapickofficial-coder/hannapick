@@ -110,7 +110,7 @@ async function submit() {
 }
 function showBank(o, who) {
   if (!o.total) { dlg(`<h2>주문이 접수됐어요</h2><p>주문번호 ${esc(o.order_no)}</p><p>적립금으로 모두 결제돼서 입금하실 금액이 없어요.</p><div class="acts"><button class="pri" data-x>확인</button></div>`); $('dlg').onclick = null; return; }
-  dlg(`<h2>주문이 접수됐어요</h2><p>주문번호 ${esc(o.order_no)}</p><div class="done num">${esc(shop.bank)} ${esc(shop.holder)}<b>${esc(shop.account || '계좌는 라이브 공지를 확인해 주세요')}</b><b style="margin-top:12px">${won(o.total)}</b></div><p>입금자명을 <strong>${esc(who)}</strong>(으)로 보내고, 지금 라이브 방송으로 돌아가 댓글에 <strong>"입완"</strong>이라고 남겨주세요.</p><p class="sub">라이브 중에는 호명 후 30분 안에 입금해 주세요. 라이브 다음 날 낮 1시까지 입금되지 않은 주문은 취소돼요.</p><div class="acts">${shop.account ? '<button id="cp">계좌 복사</button>' : ''}<button class="pri" data-x>확인</button></div>`); $('dlg').onclick = null;
+  dlg(`<h2>주문이 접수됐어요</h2><p>주문번호 ${esc(o.order_no)}</p><div class="done num">${esc(shop.bank)} ${esc(shop.holder)}<b>${esc(shop.account || '계좌는 라이브 공지를 확인해 주세요')}</b><b style="margin-top:12px">${won(o.total)}</b></div><p>입금자명을 <strong>${esc(who)}</strong>(으)로 보내고, 지금 라이브 방송으로 돌아가 댓글에 <strong>"입완"</strong>이라고 남겨주세요.</p><p class="sub">라이브가 끝난 뒤 입금되지 않은 주문은 취소돼요.</p><div class="acts">${shop.account ? '<button id="cp">계좌 복사</button>' : ''}<button class="pri" data-x>확인</button></div>`); $('dlg').onclick = null;
   if ($('cp')) $('cp').onclick = async () => { try { await navigator.clipboard.writeText(`${shop.bank} ${shop.account}`); toast('복사했어요.'); } catch { toast('복사가 안 되면 계좌번호를 길게 눌러주세요.'); } };
 }
 const TRACK = { '한진택배': n => `https://www.hanjin.com/kor/CMS/DeliveryMgr/WaybillResult.do?mCode=MN038&schLang=KR&wblnumText2=${n}`, 'CJ대한통운': n => `https://trace.cjlogistics.com/next/tracking.html?wblNo=${n}` };
