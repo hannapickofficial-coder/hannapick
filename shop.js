@@ -13,7 +13,7 @@ async function load() {
   if (/^https:\/\//.test(shop.contact_url)) { $('contact').href = shop.contact_url; $('contact').hidden = false; }
   $('notices').innerHTML = shop.notices.filter(n => n.body.trim() && n.title !== '교환·반품').map(n => `<details><summary>${esc(n.title)}</summary><p>${esc(n.body)}</p></details>`).join('');
   const rule = shop.notices.find(n => n.title === '교환·반품')?.body.trim(); $('before').hidden = !rule; $('before').querySelector('p').textContent = rule || '';
-  $('privacy').textContent = shop.privacy; $('biz').textContent = shop.business;
+  $('privacy').textContent = shop.privacy; $('biz').textContent = shop.business; $('bizbox').hidden = !shop.business.trim();
   claim = shop.mode !== 'catalog'; $('nicksec').hidden = !claim; $('picksec').hidden = claim; $('carth').textContent = claim ? '호명된 상품' : '담은 상품'; $('nickname').readOnly = claim;
   if (claim) { if (A.demo) $('mynick').placeholder = '연습용: 한나팬'; if (!$('mynick').value && $('nickname').value) $('mynick').value = $('nickname').value; if ($('mynick').value) await loadMine(); }
   $('grid').innerHTML = S.products.map(p => `<button class="card${soldOut(p) ? ' out' : ''}" data-p="${p.id}">${img(p.image_url, 'ph')}<span class="no num">${p.no}</span><b>${esc(p.name)}</b><span class="num">${soldOut(p) ? '품절' : won(p.price)}</span></button>`).join('') || '<p>아직 올라온 상품이 없어요.</p>';
