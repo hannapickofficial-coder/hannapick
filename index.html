@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>HANNA PICK 주문서</title>
 <meta name="description" content="한나픽 라이브 상품 주문서와 주문조회">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/gowun-batang@5/700.css"><link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nanum-brush-script@5/400.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/gowun-dodum@5/400.css"><link rel="stylesheet" href="style.css?v=12">
 <style>
 .wrap{max-width:760px;margin:auto;padding:0 16px}
 header .wrap{padding-top:22px}
@@ -12,7 +12,7 @@ nav{display:flex;gap:22px;margin-top:16px}nav button{background:none;border:0;bo
 section{padding:26px 0}section+section{border-top:1px solid var(--line)}h2{font-size:22px;line-height:1.3}
 .pickno{display:flex;align-items:center;gap:14px}.pickno input{width:122px;height:84px;font-size:46px;font-weight:800;text-align:center;border:3px solid var(--ink);border-radius:12px;background:var(--tag);padding:0}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px 12px;margin-top:20px}
-.card{all:unset;box-sizing:border-box;cursor:pointer;display:block;position:relative}.card:focus-visible{outline:3px solid #e39aab;outline-offset:3px;border-radius:10px}
+.card{all:unset;box-sizing:border-box;cursor:pointer;display:block;position:relative}.card:focus-visible{outline:3px solid #c79a77;outline-offset:3px;border-radius:10px}
 .ph{aspect-ratio:5/6;width:100%;object-fit:cover;border-radius:10px;background:var(--soft);display:block}
 .no{position:absolute;left:8px;top:8px;background:var(--tag);font-weight:800;font-size:22px;line-height:1;padding:7px 10px;border-radius:6px}.card b{display:block;margin-top:8px;line-height:1.35}.card.out{opacity:.5;cursor:default}
 details{border-bottom:1px solid var(--line)}summary{cursor:pointer;font-weight:600;padding:12px 0}details p{white-space:pre-line;padding-bottom:14px;color:var(--sub)}
@@ -21,25 +21,27 @@ details{border-bottom:1px solid var(--line)}summary{cursor:pointer;font-weight:6
 .f{display:grid;gap:16px;margin-top:16px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.zip{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
 .opts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.opts button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .zip>#mynick{min-height:56px;font-size:20px;font-weight:700;border:3px solid var(--ink)}.zip>#mynick+button{min-height:56px}#nicksec h2{margin-bottom:10px}#nmsg{margin-top:10px;font-size:16px}
-.ships{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 8px}.ships label.ck{display:block;position:relative;text-align:center;border:1px solid #e3c9cc;border-radius:8px;padding:12px 4px;font-size:15px;line-height:1.4;cursor:pointer}.ships label.ck:has(:disabled){cursor:default}.ships input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:inherit}.ships label b{display:block;font-size:18px}.ships label:has(:focus-visible){outline:3px solid #e39aab}.ships label:has(:checked){border:2px solid var(--main);background:#fdeef0}label.ck:has(:disabled){background:var(--soft);color:var(--sub);border-color:var(--line)}label.ck:has(:checked:disabled){background:#fdeef0;color:var(--ink);border-color:var(--main)}#before{background:#fde4e1;border-radius:8px;padding:14px 16px;margin-bottom:12px}#before p{white-space:pre-line;margin-top:4px}#ben{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-top:14px}#ben b{display:block}.sum{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:18px 0}.sum b{font-size:24px}.sum>:nth-child(even){text-align:right}
+.ships{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 8px}.ships label.ck{display:block;position:relative;text-align:center;border:1px solid #d9cabb;border-radius:8px;padding:12px 4px;font-size:15px;line-height:1.4;cursor:pointer}.ships label.ck:has(:disabled){cursor:default}.ships input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:inherit}.ships label b{display:block;font-size:18px}.ships label:has(:focus-visible){outline:3px solid #c79a77}.ships label:has(:checked){border:2px solid var(--main);background:#f9f1e8}label.ck:has(:disabled){background:var(--soft);color:var(--sub);border-color:var(--line)}label.ck:has(:checked:disabled){background:#f9f1e8;color:var(--ink);border-color:var(--main)}#before{background:#f7efe6;border-radius:8px;padding:14px 16px;margin-bottom:12px}#before p{white-space:pre-line;margin-top:4px}#ben{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-top:14px}#ben b{display:block}.sum{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:18px 0}.sum b{font-size:24px}.sum>:nth-child(even){text-align:right}
 #bar{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);z-index:5}#bar .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:10px;padding-bottom:10px}#bar b{font-size:22px;line-height:1.2;display:block}#bar button{min-height:52px}
 .done{background:var(--soft);border-radius:12px;padding:18px;margin:16px 0}.done b{font-size:22px;display:block}.ord{border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px}.st{font-weight:700;color:var(--main)}.st.x{color:var(--sub)}.ord li{margin:8px 0}.ord ul{padding:0;list-style:none;margin:8px 0}
 footer{padding:18px 0 34px;text-align:center}.err{color:var(--warn);font-weight:600}
 @media(max-width:420px){.two{grid-template-columns:1fr}}
-/* 여성스러운 분위기: 블러시 배경 + 흰 카드 */
-:root{--ink:#3b2a2f;--sub:#7d626a;--line:#f0dcde;--soft:#fcf0f0;--main:#a9475f;--main-d:#8c374d;--tag:#fbe3e4}
-body{background:#fdf3f2 linear-gradient(180deg,#fbdfe0 0,#fdeeec 260px,#fdf6f3 620px) no-repeat}
-h1,h2,.fname{font-family:"Gowun Batang",Pretendard,serif;font-weight:700;letter-spacing:0}h1{font-size:32px;letter-spacing:.06em}h2{font-size:21px}
-header{border-bottom:1px solid #f3d3d5}header p{color:var(--sub)}
-input,select,textarea{border-color:#e3c9cc;border-radius:12px}button{border-radius:12px}.pri{border-radius:999px;padding:0 22px}.zip .pri{border-radius:12px;padding:0 16px}
-:focus-visible{outline-color:#e39aab}
-main>section,#form>section{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px 18px;margin:14px 0;box-shadow:0 6px 20px #a9475f0d}main>section:empty{display:none}
+/* 한나픽 분위기: 크림 배경 + 초콜릿 브라운 + 붓글씨 로고 */
+:root{--ink:#33261f;--sub:#75655b;--line:#eadfd4;--soft:#f7efe6;--main:#5a3a2a;--main-d:#432a1e;--tag:#f3e4d3}
+body{background:#fbf7f1}
+header{background:linear-gradient(120deg,#4a3024,#76503b);color:#fff8ef}header p{color:#f0dfcf}
+.logo{font:400 52px/1 "Nanum Brush Script",cursive;display:block;margin-bottom:2px}h1{font:500 12px/1.4 Pretendard,sans-serif;letter-spacing:.34em;color:#ecd9c6}
+h2{font-family:"Gowun Dodum",Pretendard,sans-serif;font-weight:700;font-size:21px;letter-spacing:-.01em}h2 small{font-family:Pretendard,sans-serif}
+.top a{color:#fff8ef}nav button{color:#dcc6b4}nav [aria-selected=true]{color:#fff;border-color:#fff}
+input,select,textarea{border-color:#d9cabb;border-radius:12px}button{border-radius:12px}.pri{border-radius:999px;padding:0 22px}.zip .pri{border-radius:12px;padding:0 16px}
+:focus-visible{outline-color:#c79a77}
+main>section,#form>section{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 18px;margin:14px 0}main>section:empty{display:none}
 #notices{padding-top:8px;padding-bottom:8px}#notices details:last-child{border-bottom:0}
-.zip>#mynick{border:2px solid var(--main)}#bar{background:#fffafa}
-h2 small{font-family:Pretendard,sans-serif}.fname{color:var(--main);letter-spacing:.12em}#bizbox{border:0;display:inline-block}#bizbox summary{font-weight:400;color:var(--sub);padding:8px 12px}#biz{white-space:pre-line}
+.zip>#mynick{border:2px solid var(--main)}.fname{font:400 30px/1.1 "Nanum Brush Script",cursive;color:var(--main)}
+#bizbox{border:0;display:inline-block}#bizbox summary{font-weight:400;color:var(--sub);padding:8px 12px}#biz{white-space:pre-line}
 </style></head><body>
 <div class="demo" id="demo" hidden>연습 화면 · 상품과 주문은 예시이며 실제로 접수되지 않아요</div>
-<header><div class="wrap"><div class="top"><div><h1 id="name">HANNA PICK</h1><p id="intro"></p></div><a id="contact" target="_blank" rel="noopener" hidden>문의하기</a></div>
+<header><div class="wrap"><div class="top"><div><span class="logo" aria-hidden="true">한나픽</span><h1 id="name">HANNA PICK</h1><p id="intro"></p></div><a id="contact" target="_blank" rel="noopener" hidden>문의하기</a></div>
 <nav role="tablist"><button role="tab" data-v="order" aria-selected="true">주문하기</button><button role="tab" data-v="lookup" aria-selected="false">주문조회</button></nav></div></header>
 <main class="wrap" id="order">
   <section id="nicksec" hidden><form id="nform"><label for="mynick"><h2>라이브 닉네임을 적어주세요</h2></label><div class="zip"><input id="mynick" maxlength="40" autocomplete="off" required><button class="pri">내 상품 보기</button></div></form><p id="nmsg" class="sub" role="status"></p></section>
@@ -59,7 +61,7 @@ h2 small{font-family:Pretendard,sans-serif}.fname{color:var(--main);letter-spaci
 </main>
 <main class="wrap" id="lookup" hidden><section><h2>주문조회</h2><form id="lform" class="f"><label>연락처<input id="lphone" type="tel" inputmode="tel" maxlength="14" required></label><label>받는분 이름<input id="lname" maxlength="40" required></label><button class="pri">조회하기</button></form><div id="lres" role="status"></div></section></main>
 <div id="bar" hidden><div class="wrap"><div class="num"><small id="barsub"></small><b id="bartot"></b></div><button class="pri" id="go">주문하기</button></div></div>
-<footer><div class="wrap sub"><p class="fname">HANNA PICK</p><details id="bizbox" hidden><summary>사업자 정보</summary><div id="biz"></div></details></div></footer>
+<footer><div class="wrap sub"><p class="fname">한나픽</p><details id="bizbox" hidden><summary>사업자 정보</summary><div id="biz"></div></details></div></footer>
 <dialog id="dlg"></dialog><p id="toast" role="status" popover="manual"></p>
-<script src="config.js?v=11"></script><script src="lib.js?v=11"></script><script src="demo.js?v=11"></script><script src="vendor/supabase.js?v=11"></script><script src="api.js?v=11"></script><script src="shop.js?v=11"></script>
+<script src="config.js?v=12"></script><script src="lib.js?v=12"></script><script src="demo.js?v=12"></script><script src="vendor/supabase.js?v=12"></script><script src="api.js?v=12"></script><script src="shop.js?v=12"></script>
 </body></html>
