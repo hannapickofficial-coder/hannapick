@@ -29,10 +29,10 @@ footer{padding:18px 0 34px;text-align:center}.err{color:var(--warn);font-weight:
 /* 한나픽 분위기: 크림 배경 + 초콜릿 브라운 + 붓글씨 로고 */
 :root{--ink:#33261f;--sub:#75655b;--line:#eadfd4;--soft:#f7efe6;--main:#5a3a2a;--main-d:#432a1e;--tag:#f3e4d3}
 body{background:#fbf7f1}
-header{background:linear-gradient(120deg,#4a3024,#76503b);color:#fff8ef}header p{color:#f0dfcf}
-.logo{font:400 52px/1 "Nanum Brush Script",cursive;display:block;margin-bottom:2px}h1{font:500 12px/1.4 Pretendard,sans-serif;letter-spacing:.34em;color:#ecd9c6}
+header{background:#000;color:#fff8ef}header .wrap{padding-top:14px}header p{color:#d8cbbb}.hlogo{display:block;width:100%;max-width:560px;height:auto;margin:0 auto 10px;-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+h1{font:500 12px/1.4 Pretendard,sans-serif;letter-spacing:.34em;color:#e3c998}
 h2{font-family:"Gowun Dodum",Pretendard,sans-serif;font-weight:700;font-size:21px;letter-spacing:-.01em}h2 small{font-family:Pretendard,sans-serif}
-.top a{color:#fff8ef}nav button{color:#dcc6b4}nav [aria-selected=true]{color:#fff;border-color:#fff}
+.top a{color:#fff8ef}nav button{color:#bfb1a0}nav [aria-selected=true]{color:#f0d9a8;border-color:#d9b877}
 input,select,textarea{border-color:#d9cabb;border-radius:12px}button{border-radius:12px}.pri{border-radius:999px;padding:0 22px}.zip .pri{border-radius:12px;padding:0 16px}
 :focus-visible{outline-color:#c79a77}
 main>section,#form>section{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 18px;margin:14px 0}main>section:empty{display:none}
@@ -41,7 +41,7 @@ main>section,#form>section{background:#fff;border:1px solid var(--line);border-r
 #bizbox{border:0;display:inline-block}#bizbox summary{font-weight:400;color:var(--sub);padding:8px 12px}#biz{white-space:pre-line}
 </style></head><body>
 <div class="demo" id="demo" hidden>연습 화면 · 상품과 주문은 예시이며 실제로 접수되지 않아요</div>
-<header><div class="wrap"><div class="top"><div><span class="logo" aria-hidden="true">한나픽</span><h1 id="name">HANNA PICK</h1><p id="intro"></p></div><a id="contact" target="_blank" rel="noopener" hidden>문의하기</a></div>
+<header><div class="wrap"><img class="hlogo" src="img/hpick.jpg" width="1000" height="250" alt="HPICK Premium Fashion Select"><div class="top"><div><h1 id="name">HANNA PICK</h1><p id="intro"></p></div><a id="contact" target="_blank" rel="noopener" hidden>문의하기</a></div>
 <nav role="tablist"><button role="tab" data-v="order" aria-selected="true">주문하기</button><button role="tab" data-v="lookup" aria-selected="false">주문조회</button></nav></div></header>
 <main class="wrap" id="order">
   <section id="nicksec" hidden><form id="nform"><label for="mynick"><h2>라이브 닉네임을 적어주세요</h2></label><div class="zip"><input id="mynick" maxlength="40" autocomplete="off" required><button class="pri">내 상품 보기</button></div></form><p id="nmsg" class="sub" role="status"></p></section>
