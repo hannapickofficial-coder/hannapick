@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>HANNA PICK 주문서</title>
 <meta name="description" content="한나픽 라이브 상품 주문서와 주문조회">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nanum-brush-script@5/400.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/gowun-dodum@5/400.css"><link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/gowun-batang@5/700.css"><link rel="stylesheet" href="style.css?v=12">
 <style>
 .wrap{max-width:760px;margin:auto;padding:0 16px}
 header .wrap{padding-top:22px}
@@ -26,19 +26,28 @@ details{border-bottom:1px solid var(--line)}summary{cursor:pointer;font-weight:6
 .done{background:var(--soft);border-radius:12px;padding:18px;margin:16px 0}.done b{font-size:22px;display:block}.ord{border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px}.st{font-weight:700;color:var(--main)}.st.x{color:var(--sub)}.ord li{margin:8px 0}.ord ul{padding:0;list-style:none;margin:8px 0}
 footer{padding:18px 0 34px;text-align:center}.err{color:var(--warn);font-weight:600}
 @media(max-width:420px){.two{grid-template-columns:1fr}}
-/* 한나픽 분위기: 크림 배경 + 초콜릿 브라운 + 붓글씨 로고 */
-:root{--ink:#33261f;--sub:#75655b;--line:#eadfd4;--soft:#f7efe6;--main:#5a3a2a;--main-d:#432a1e;--tag:#f3e4d3}
-body{background:#fbf7f1}
-header{background:#000;color:#fff8ef}header .wrap{padding-top:14px}header p{color:#d8cbbb}.hlogo{display:block;width:100%;max-width:560px;height:auto;margin:0 auto 10px;-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-h1{font:500 12px/1.4 Pretendard,sans-serif;letter-spacing:.34em;color:#e3c998}
-h2{font-family:"Gowun Dodum",Pretendard,sans-serif;font-weight:700;font-size:21px;letter-spacing:-.01em}h2 small{font-family:Pretendard,sans-serif}
-.top a{color:#fff8ef}nav button{color:#bfb1a0}nav [aria-selected=true]{color:#f0d9a8;border-color:#d9b877}
-input,select,textarea{border-color:#d9cabb;border-radius:12px}button{border-radius:12px}.pri{border-radius:999px;padding:0 22px}.zip .pri{border-radius:12px;padding:0 16px}
-:focus-visible{outline-color:#c79a77}
-main>section,#form>section{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 18px;margin:14px 0}main>section:empty{display:none}
-#notices{padding-top:8px;padding-bottom:8px}#notices details:last-child{border-bottom:0}
-.zip>#mynick{border:2px solid var(--main)}.fname{font:400 30px/1.1 "Nanum Brush Script",cursive;color:var(--main)}
-#bizbox{border:0;display:inline-block}#bizbox summary{font-weight:400;color:var(--sub);padding:8px 12px}#biz{white-space:pre-line}
+/* 한나픽 분위기: HPICK 로고에 맞춘 검정 + 샴페인 골드, 명조 제목 */
+:root{--ink:#1d1916;--sub:#6d635a;--line:#e6ddd0;--soft:#f6f1e9;--main:#1a1613;--main-d:#000;--tag:#efe2c8;--gold:#c9a66b;--gold-d:#80602c}
+body{background:#f8f5f0}
+header{background:#000;color:#f6efe4;text-align:center}header .wrap{padding-top:18px;position:relative}
+.hlogo{display:block;width:100%;max-width:480px;height:auto;margin:0 auto;-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.top{display:block;margin-top:14px}h1{font:500 12px/1.4 Pretendard,sans-serif;letter-spacing:.34em;margin-right:-.34em;color:#d9bd86}header p{color:#cfc3b3;font-size:15px}.top a{color:#e8d5ae;display:inline-flex;align-items:center;font-size:15px;text-decoration-color:#8d7347}
+nav{gap:0;margin-top:8px;border-top:1px solid #2b251e}nav button{flex:1;color:#a89c8c;min-height:52px}nav [aria-selected=true]{color:#f0d9a8;border-color:var(--gold)}
+h2{font-family:"Gowun Batang","Nanum Myeongjo",serif;font-weight:700;font-size:21px;letter-spacing:-.02em}h2 small{font-family:Pretendard,sans-serif}
+main{padding-top:6px;padding-bottom:20px}
+main>section,#form>section{background:#fff;border:1px solid var(--line);border-radius:6px;padding:26px 20px;margin:14px 0}main>section:empty{display:none}
+#form>section>h2::after,#nicksec h2::after{content:"";display:block;width:26px;height:2px;background:var(--gold);margin-top:12px}
+input,select,textarea{border-color:#d5cabb;border-radius:4px}input:focus{border-color:var(--gold-d)}button{border-radius:4px}
+.pri{background:var(--main);border-color:var(--main);color:#f3e2bd;padding:0 24px}.pri:hover:enabled{background:#000}.zip .pri{padding:0 18px}
+.link{color:var(--gold-d)}.st{color:var(--gold-d)}:focus-visible,.card:focus-visible,.ships label:has(:focus-visible){outline-color:var(--gold)}
+.zip>#mynick{border:1px solid var(--ink)}
+#notices{padding-top:6px;padding-bottom:6px}#notices details:last-child{border-bottom:0}
+summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px}summary::-webkit-details-marker{display:none}summary::after{content:"";flex:none;width:8px;height:8px;border:solid var(--gold-d);border-width:0 1.5px 1.5px 0;transform:rotate(45deg) translate(-3px,-3px);margin-right:4px}details[open]>summary::after{transform:rotate(225deg) translate(-3px,-3px)}
+.ships label.ck{border-color:#d5cabb;border-radius:4px}.ships label:has(:checked){border:2px solid var(--gold);background:#fbf6ea}label.ck:has(:checked:disabled){background:#fbf6ea;border-color:var(--gold)}
+#before,.done{background:var(--soft);border-radius:4px;border-left:0}#ben,.ord{border-radius:4px}.sum b{font-family:"Gowun Batang",serif;font-size:26px}.line img,.ph{border-radius:4px}
+#bar{background:#000;color:#f6efe4;border-top:1px solid #2b251e}#bar .sub,#bar small{color:#bfb2a1}#bar .pri{background:linear-gradient(100deg,#b8905a,#efd9a9 55%,#c9a66b);border:0;color:#1a1408;font-weight:700}#bar .pri:hover:enabled{filter:brightness(1.06)}#bar .pri:disabled{opacity:1;background:#3a332b;color:#b3a797}
+footer{color:var(--sub)}.fname{font:700 15px/1.4 "Gowun Batang",serif;letter-spacing:.12em;color:var(--gold-d)}
+#bizbox{border:0;display:inline-block}#bizbox summary{font-weight:400;color:var(--sub);padding:8px 12px;justify-content:center}#biz{white-space:pre-line}
 </style></head><body>
 <div class="demo" id="demo" hidden>연습 화면 · 상품과 주문은 예시이며 실제로 접수되지 않아요</div>
 <header><div class="wrap"><img class="hlogo" src="img/hpick.jpg" width="1000" height="250" alt="HPICK Premium Fashion Select"><div class="top"><div><h1 id="name">HANNA PICK</h1><p id="intro"></p></div><a id="contact" target="_blank" rel="noopener" hidden>문의하기</a></div>
