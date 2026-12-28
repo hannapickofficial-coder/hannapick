@@ -15,12 +15,12 @@
   };
   const COLS = '받는분성명=recipient\n받는분전화번호=phone\n받는분우편번호=zip\n받는분주소=address\n품목명=goods\n수량=qty\n배송메시지=memo\n주문번호=order_no';
   const COLS_CJ = '닉네임=nickname\n받는분성명=recipient\n받는분전화번호=phone\n받는분주소(전체, 분할)=address\n배송메세지1=memo\n운송장번호=';   // 한나픽 CJ 택배 양식
-  const DEFAULT_ADMIN = { vendor_opts: { '라릴라': { format: 'list', rate: 70 } }, vendors: ['라릴라', '마리노블', '제평'], tpl_call: '{목록} 주문확인됐어요💙 프로필 링크에서 닉네임 적고 주문서 작성해 주세요', tpl_paid: '{목록} 입금확인 완료💙 예쁘게 보내드릴게요', cols_hanjin: COLS, cols_cj: COLS_CJ };
+  const DEFAULT_ADMIN = { vendor_opts: { '라릴라': { format: 'list', rate: 70 } }, vendors: ['라릴라', '마리노블', '제평'], tpl_call: '{목록} 주문확인됐어요💙 프로필 링크에서 닉네임 적고 주문서 작성해 주세요', tpl_order: '{목록} 주문 접수됐어요💙 닉네임으로 입금하고 "입완" 남겨주세요', tpl_paid: '{목록} 입금확인 완료💙 예쁘게 보내드릴게요', cols_hanjin: COLS, cols_cj: COLS_CJ };
 
   const youtubeId = u => (String(u).trim().match(/(?:youtu\.be\/|[?&]v=|\/live\/|\/shorts\/)([\w-]{11})/) || String(u).trim().match(/^([\w-]{11})$/) || [])[1] || '';
   // 같은 종류의 알림을 글자 수 안에서 한 댓글로 묶음 (이름, 연락처, 금액은 넣지 않음)
   function commentChunk(list, tpl, max) {
-    const kind = list[0].kind, t = (kind === 'paid' ? tpl.tpl_paid : tpl.tpl_call), used = [], parts = [], len = s => [...s].length; let text = '';
+    const kind = list[0].kind, t = (kind === 'paid' ? tpl.tpl_paid : kind === 'order' ? tpl.tpl_order || DEFAULT_ADMIN.tpl_order : tpl.tpl_call), used = [], parts = [], len = s => [...s].length; let text = '';
     for (const x of list) { if (x.kind !== kind) continue; const nick = x.nick.replace(/\s+/g, ' ').replace(/^@/, '').slice(0, 40), p = kind === 'paid' ? nim(nick) : `${nim(nick)} ${x.no}번${x.option && x.option !== 'FREE' ? ' ' + x.option.slice(0, 30) : ''}${x.qty > 1 ? ` ${x.qty}개` : ''}`;
       if (parts.includes(p)) { used.push(x); continue; } const next = t.includes('{목록}') ? t.replace('{목록}', () => [...parts, p].join(', ')) : `${[...parts, p].join(', ')} ${t}`; if (used.length && len(next) > max) break; parts.push(p); used.push(x); text = [...next].slice(0, max).join(''); }
     return { text, used };
