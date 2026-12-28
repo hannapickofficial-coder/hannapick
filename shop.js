@@ -7,6 +7,7 @@ let S, shop, claim = false, combined = false, island = false, ben = null, useW =
 const toast = m => { const t = $('toast'); t.textContent = m; if (t.matches(':popover-open')) t.hidePopover(); t.showPopover(); clearTimeout(tt); tt = setTimeout(() => t.hidePopover(), 2400); };
 const soldOut = p => p.variants.length === 0 || p.variants.every(v => v.stock === 0);
 
+const drawGrid = () => { $('grid').innerHTML = S.products.map(p => `<button class="card${soldOut(p) ? ' out' : ''}" data-p="${p.id}">${img(p.image_url, 'ph')}<span class="no num">${p.no}</span><b>${esc(p.name)}</b><span class="num">${soldOut(p) ? '품절' : won(p.price)}</span></button>`).join('') || '<p>아직 올라온 상품이 없어요.</p>'; };
 async function load() {
   S = await A.rpc('get_shop'); shop = S.settings;
   $('name').textContent = shop.name; $('intro').textContent = S.live ? shop.intro : '지금은 주문을 받지 않아요. 다음 라이브에서 만나요!';
@@ -16,7 +17,7 @@ async function load() {
   $('privacy').textContent = shop.privacy; $('biz').textContent = shop.business; $('bizbox').hidden = !shop.business.trim();
   claim = shop.mode !== 'catalog'; $('nicksec').hidden = !claim; $('picksec').hidden = claim; $('carth').textContent = claim ? '호명된 상품' : '담은 상품'; $('nickname').readOnly = claim;
   if (claim) { if (A.demo) $('mynick').placeholder = '연습용: 한나팬'; if (!$('mynick').value && $('nickname').value) $('mynick').value = $('nickname').value; if ($('mynick').value) await loadMine(); }
-  $('grid').innerHTML = S.products.map(p => `<button class="card${soldOut(p) ? ' out' : ''}" data-p="${p.id}">${img(p.image_url, 'ph')}<span class="no num">${p.no}</span><b>${esc(p.name)}</b><span class="num">${soldOut(p) ? '품절' : won(p.price)}</span></button>`).join('') || '<p>아직 올라온 상품이 없어요.</p>';
+  drawGrid();
   draw(); checkParcel().catch(() => {});
 }
 // 호명 주문: 닉네임으로 내 상품을 불러와 담아 둠
@@ -56,6 +57,21 @@ $('grid').onclick = e => { const b = e.target.closest('[data-p]'); if (b) openPr
 $('cart').onchange = e => { const i = +e.target.dataset.c; if (i) { e.target.checked ? skip.delete(i) : skip.add(i); rid = A.uuid(); pickMine(); } };
 $('nform').onsubmit = e => { e.preventDefault(); skip.clear(); loadMine(true).catch(x => toast(x.message)); };
 setInterval(() => { if (claim && !document.hidden && !$('order').hidden && !$('dlg').open && !$('go').disabled && $('mynick').value.trim() === $('nickname').value && $('nickname').value) loadMine().catch(() => {}); }, 20000);
+// 상품 목록 방식: 방송 중에 올린 상품과 재고를 저절로 불러옴. 담아 둔 상품은 그대로 두고, 라이브나 주문 방식이 바뀌면 처음부터 다시 불러옴
+let syncing = false;
+async function sync() {
+  if (!S || syncing || document.hidden || $('order').hidden || $('dlg').open || $('go').disabled) return; syncing = true;
+  try {
+    const was = S, r = await A.rpc('get_shop'); if (was !== S || $('dlg').open || $('go').disabled) return;
+    if (r.settings.mode !== shop.mode || r.live?.id !== S.live?.id) { cart = []; mine = []; rid = A.uuid(); return await load(); }
+    if (claim || JSON.stringify(r.products) === JSON.stringify(S.products)) return;
+    // 담아 둔 상품이 가리키는 객체를 그대로 고쳐서 가격과 재고가 함께 바뀌게 함
+    const money = goods(), old = S.products, fresh = r.products.filter(p => !old.some(o => o.id === p.id));
+    S.products = r.products.map(p => { const o = old.find(o => o.id === p.id); return o ? Object.assign(o, p, { variants: p.variants.map(v => { const w = o.variants.find(w => w.id === v.id); return w ? Object.assign(w, v) : v; }) }) : p; });
+    if (goods() !== money) rid = A.uuid(); drawGrid(); draw(); if (fresh.length) toast(`${fresh.map(p => p.no + '번').join(', ')} 상품이 새로 올라왔어요.`);
+  } finally { syncing = false; }
+}
+setInterval(() => sync().catch(() => {}), 15000);
 $('cart').onclick = e => { const b = e.target.closest('[data-q]'); if (b) { const [i, n] = b.dataset.q.split(',').map(Number); change(cart[i], n); } };
 let pt; $('pick').oninput = () => { clearTimeout(pt); $('pick').value = L.digits($('pick').value); const v = $('pick').value; if (!v || !S) return $('pickmsg').textContent = '번호를 적으면 바로 찾아드려요';
   const p = S.products.find(p => p.no === +v); $('pickmsg').textContent = p ? `${p.name} · ${won(p.price)}` : `${v}번 상품은 아직 없어요`; if (p) pt = setTimeout(() => { $('pick').blur(); openProduct(p); }, 800); };
