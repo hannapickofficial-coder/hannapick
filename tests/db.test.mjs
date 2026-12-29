@@ -93,4 +93,10 @@ const b2 = await place({ ...B, nickname: '번호없음', phone: '01013131313', u
 const b3 = await place({ ...B, nickname: '모르는님', phone: '01014141414' }), a5 = (cr, ty) => as('authenticated', ADMIN, 'select adjust_order($1,$2,$3,$4,$5) r', [b3.id, '', cr, 0, ty]); await fails(a5(100, 'normal'), /NO_BENEFIT/); await fails(a5(0, 'welcome'), /NO_BENEFIT/);
 await db.query("insert into benefits(nickname,welcome,credit) values('모르는님',true,1000)"); await a5(400, 'welcome'); bb = await bn('모르는님'); assert.deepEqual([bb.welcome, bb.credit], [false, 600]); await a5(100, 'manual'); bb = await bn('모르는님'); assert.deepEqual([bb.welcome, bb.credit], [true, 900]);
 await fails(as('anon', '', 'select grant_credit(1,1)'), /permission/); await fails(as('authenticated', OTHER, 'select grant_credit(1,1)'), /FORBIDDEN/); await fails(as('anon', '', 'select * from benefits'), /permission/);
+// 제품 이름과 컬러를 직접 적는 상품
+await db.exec("insert into products(live_id,no,name,price,needs_note) values(1,20,'2만원',20000,true); insert into variants(product_id,name) select id,'직접 적기' from products where no=20");
+{ const nv = (await db.query("select v.id from variants v join products p on p.id=v.product_id where p.no=20")).rows[0].id, w = { phone: '010-9999-0000' };
+  await fails(place({ ...w, items: one(nv) }), /NEED_NOTE/); await fails(place({ ...w, items: [{ variant_id: nv, qty: 1, note: '   ' }] }), /NEED_NOTE/);
+  const r = await place({ ...w, items: [{ variant_id: nv, qty: 1, note: '물결  원피스 / 블랙' }, { variant_id: nv, qty: 2, note: '니트 / 화이트' }] }); assert.equal(r.total, 64000);
+  assert.deepEqual((await db.query('select option, qty from order_items where order_id=$1 order by qty', [r.id])).rows, [{ option: '물결 원피스 / 블랙', qty: 1 }, { option: '니트 / 화이트', qty: 2 }]); }
 console.log('DB 테스트 통과');

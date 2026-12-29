@@ -21,7 +21,7 @@ create table products (
   no int not null, name text not null, price int not null check (price >= 0),
   cost int check (cost >= 0), vendor text, code text, image_url text, info text,
   route text not null default 'cj' check (route in ('hanjin','cj','vendor')),
-  is_active boolean not null default true, created_at timestamptz not null default now(),
+  is_active boolean not null default true, needs_note boolean not null default false, created_at timestamptz not null default now(),
   unique (live_id, no)
 );
 
@@ -143,7 +143,7 @@ create function get_shop() returns jsonb language sql stable security definer se
     'settings', (select value from settings where key = 'shop'),
     'live', (select jsonb_build_object('id', id, 'title', title) from lives where is_open order by id desc limit 1),
     'products', coalesce((
-      select jsonb_agg(jsonb_build_object('id', p.id, 'no', p.no, 'name', p.name, 'price', p.price, 'image_url', p.image_url, 'info', p.info,
+      select jsonb_agg(jsonb_build_object('id', p.id, 'no', p.no, 'name', p.name, 'price', p.price, 'image_url', p.image_url, 'info', p.info, 'needs_note', p.needs_note,
         'variants', (select coalesce(jsonb_agg(jsonb_build_object('id', v.id, 'name', v.name, 'stock', v.stock) order by v.id), '[]') from variants v where v.product_id = p.id)
       ) order by p.no)
       from products p where (select value->>'mode' from settings where key = 'shop') = 'catalog' and p.is_active and p.live_id = (select id from lives where is_open order by id desc limit 1)), '[]'))
@@ -240,16 +240,17 @@ begin
   returning * into o;
 
   -- 같은 옵션은 합치고 번호순으로 잠가 동시 주문에도 재고가 꼬이지 않게 함
-  for it in select (x->>'variant_id')::bigint vid, sum((x->>'qty')::int)::int q, min((x->>'qty')::int) mn from jsonb_array_elements(p->'items') x group by 1 order by 1 loop
+  for it in select (x->>'variant_id')::bigint vid, left(trim(regexp_replace(coalesce(x->>'note',''), '\s+', ' ', 'g')), 60) note, sum((x->>'qty')::int)::int q, min((x->>'qty')::int) mn from jsonb_array_elements(p->'items') x group by 1, 2 order by 1, 2 loop
     if it.mn < 1 or it.q > 30 then raise exception 'BAD_QTY'; end if;
-    select va.id, va.name opt, va.stock, pr.id pid, pr.no, pr.name, pr.price, pr.cost, pr.vendor, pr.route into v
+    select va.id, va.name opt, va.stock, pr.id pid, pr.no, pr.name, pr.price, pr.cost, pr.vendor, pr.route, pr.needs_note into v
       from variants va join products pr on pr.id = va.product_id
       where va.id = it.vid and pr.live_id = lv and (pr.is_active or adm) for update of va;
     if not found then raise exception 'GONE'; end if;
+    if v.needs_note and it.note = '' then raise exception 'NEED_NOTE'; end if;
     if v.stock is not null and v.stock < it.q then raise exception 'SOLD_OUT:%번 %', v.no, v.opt; end if;
     update variants set stock = stock - it.q where id = v.id and stock is not null;
     insert into order_items (order_id, product_id, variant_id, no, name, option, price, cost, vendor, qty, route)
-      values (o.id, v.pid, v.id, v.no, v.name, v.opt, v.price, v.cost, v.vendor, it.q, v.route);
+      values (o.id, v.pid, v.id, v.no, v.name, case when v.needs_note then it.note else v.opt end, v.price, v.cost, v.vendor, it.q, v.route);
     goods := goods + v.price * it.q;
   end loop;
 
