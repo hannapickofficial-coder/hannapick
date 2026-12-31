@@ -4,10 +4,19 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const img = (u, c) => u ? `<img class="${c}" src="${esc(u)}" alt="" loading="lazy">` : `<span class="${c}"></span>`;
 const store = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 let S, shop, claim = false, combined = false, island = false, ben = null, useW = false, useC = 0, mine = [], skip = new Set(), cart = [], coupon = null, rid = A.uuid(), tt;
+// 담은 상품을 이 휴대폰에 적어 두어, 방송으로 돌아갔다 와도 그대로 있게 함 (같은 라이브 동안만)
+let kept = false;
+const keep = () => { if (kept && !claim) store.set('hp-cart', S.live && cart.length ? { live: S.live.id, items: cart.map(c => ({ v: c.v.id, qty: c.qty, note: c.note || '' })) } : null); };
+function restore() {
+  const k = store.get('hp-cart'); if (!kept && !claim && k?.live === S.live?.id && Array.isArray(k?.items)) { let lost = 0; k.items.forEach(x => { const p = S.products.find(p => p.variants.some(v => v.id === x.v)), v = p?.variants.find(v => v.id === x.v), qty = Math.min(x.qty, 30, v?.stock ?? 30); if (!v || !(qty > 0) || (p.needs_note && !x.note)) return lost++; cart.push({ p, v, qty, note: x.note || '' }); }); if (lost) toast('담아 둔 상품 중 품절된 것이 있어 뺐어요.'); }
+  kept = true;
+}
 const toast = m => { const t = $('toast'); t.textContent = m; if (t.matches(':popover-open')) t.hidePopover(); t.showPopover(); clearTimeout(tt); tt = setTimeout(() => t.hidePopover(), 2400); };
 const soldOut = p => p.variants.length === 0 || p.variants.every(v => v.stock === 0);
 
-const drawGrid = () => { $('grid').innerHTML = S.products.map(p => `<button class="card${soldOut(p) ? ' out' : ''}" data-p="${p.id}">${img(p.image_url, 'ph')}<span class="no num">${p.no}</span><b>${esc(p.name)}</b><span class="num">${soldOut(p) ? '품절' : won(p.price)}</span></button>`).join('') || '<p>아직 올라온 상품이 없어요.</p>'; };
+// 방금 소개한 상품이 맨 앞에 오고, 많을 때는 24개씩 보여줌
+let shown = 24;
+const drawGrid = () => { const all = [...S.products].sort((a, b) => b.no - a.no); $('more').hidden = all.length <= shown; $('more').textContent = `상품 더 보기 (${all.length - shown}개 남음)`; $('keep').hidden = !S.live || !all.length; $('grid').innerHTML = all.slice(0, shown).map(p => `<button class="card${soldOut(p) ? ' out' : ''}" data-p="${p.id}">${img(p.image_url, 'ph')}<span class="no num">${p.no}</span><b>${esc(p.name)}</b><span class="num">${soldOut(p) ? '품절' : won(p.price)}</span></button>`).join('') || '<p>아직 올라온 상품이 없어요.</p>'; };
 async function load() {
   S = await A.rpc('get_shop'); shop = S.settings;
   $('name').textContent = shop.name; $('intro').textContent = S.live ? shop.intro : '지금은 주문을 받지 않아요. 다음 라이브에서 만나요!';
@@ -17,7 +26,7 @@ async function load() {
   $('privacy').textContent = shop.privacy; $('biz').textContent = shop.business; $('bizbox').hidden = !shop.business.trim();
   claim = shop.mode !== 'catalog'; $('nicksec').hidden = !claim; $('picksec').hidden = claim; $('carth').textContent = claim ? '호명된 상품' : '담은 상품'; $('nickname').readOnly = claim;
   if (claim) { if (A.demo) $('mynick').placeholder = '연습용: 한나팬'; if (!$('mynick').value && $('nickname').value) $('mynick').value = $('nickname').value; if ($('mynick').value) await loadMine(); }
-  drawGrid();
+  drawGrid(); restore();
   draw(); checkParcel().catch(() => {});
 }
 // 호명 주문: 닉네임으로 내 상품을 불러와 담아 둠
@@ -39,20 +48,27 @@ function draw() {
   $('ships').innerHTML = rows.map(([k, t, f, on]) => `<label class="ck"><input type="radio" name="ship" value="${k}" ${q.type === k ? 'checked' : ''} ${on ? '' : 'disabled'}>${t}<b>${won(f)}</b></label>`).join('');
   drawBen(q); $('shipmsg').textContent = q.type === 'welcome' ? '웰컴무배가 적용됐어요.' : combined ? '같은 라이브에서 같은 곳으로 주문하셔서 배송비를 받지 않아요.' : q.type === 'free' ? '무료배송이 적용됐어요.' : forced ? '우편번호가 도서산간이라 자동으로 골랐어요.' : n && q.goods < shop.free_over ? `${won(shop.free_over - q.goods)} 더 담으면 무료배송이에요. 오늘 같은 곳으로 먼저 주문하셨다면 합배송이 자동으로 선택돼요.` : `상품 금액 ${won(shop.free_over)} 이상은 무료배송이에요.`;
   $('bar').hidden = !n || $('order').hidden; $('bartot').textContent = won(q.total); $('barsub').textContent = `${n}개 · ${q.shipping ? '배송비 ' + won(q.shipping) + ' 포함' : combined ? '먼저 하신 주문과 합배송' : '무료배송'}`;
-  return q;
+  keep(); return q;
 }
 const dlg = h => { $('dlg').innerHTML = h; if (!$('dlg').open) $('dlg').showModal(); $('dlg').scrollTop = 0; };
 function openProduct(p) {
   if (soldOut(p)) return toast('품절된 상품이에요.');
   const only = p.variants.filter(v => v.stock !== 0), tidy = s => s.replace(/\s+/g, ' ').trim(); let vid = only.length === 1 ? only[0].id : null;
-  dlg(`<h2><span class="num">${p.no}번</span> ${esc(p.name)}</h2><p class="num"><b>${won(p.price)}</b></p>${p.info ? `<p class="sub">${esc(p.info)}</p>` : ''}${p.needs_note ? '<label>제품 이름<input id="n_n" maxlength="35" placeholder="방송에서 부른 이름 (예: 물결 원피스)" autocomplete="off"></label><label>컬러<input id="n_c" maxlength="20" placeholder="예: 블랙" autocomplete="off"></label>' : ''}<div class="opts" ${p.needs_note && only.length === 1 ? 'hidden' : ''}>${p.variants.map(v => `<button type="button" data-o="${v.id}" aria-pressed="${v.id === vid}" ${v.stock === 0 ? 'disabled' : ''}>${esc(v.name)}${v.stock === 0 ? ' 품절' : v.stock != null && v.stock <= 3 ? ` ${v.stock}개 남음` : ''}</button>`).join('')}</div><div class="acts"><button type="button" data-x>닫기</button><button type="button" class="pri" id="add">담기</button></div>`);
+  // 옵션이 '블랙 / M' 모양이면 컬러와 사이즈를 따로 고르게 함
+  const cut = v => v.name.split(' / '), pair = p.variants.length > 1 && p.variants.every(v => cut(v).length === 2), left = v => v.stock === 0 ? ' 품절' : v.stock != null && v.stock <= 3 ? ` ${v.stock}개 남음` : ''; let col = '', siz = '';
+  const cols = pair ? [...new Set(p.variants.map(v => cut(v)[0]))] : [], sizes = pair ? [...new Set(p.variants.map(v => cut(v)[1]))] : [], at = (c, s) => p.variants.find(v => v.name === `${c} / ${s}`); if (cols.length === 1) col = cols[0]; if (sizes.length === 1) siz = sizes[0];
+  const drawTwo = () => { const v = at(col, siz); vid = v && v.stock !== 0 ? v.id : null; $('two').innerHTML = `<p class="optl">컬러</p><div class="opts">${cols.map((c, i) => `<button type="button" data-c="${i}" aria-pressed="${c === col}" ${p.variants.some(v => cut(v)[0] === c && v.stock !== 0) ? '' : 'disabled'}>${esc(c)}</button>`).join('')}</div><p class="optl">사이즈</p><div class="opts">${sizes.map((s, i) => { const v = col ? at(col, s) : null, off = col ? !v || v.stock === 0 : !p.variants.some(v => cut(v)[1] === s && v.stock !== 0); return `<button type="button" data-s="${i}" aria-pressed="${s === siz}" ${off ? 'disabled' : ''}>${esc(s)}${v ? left(v) : off ? ' 품절' : ''}</button>`; }).join('')}</div>`; };
+  dlg(`<h2><span class="num">${p.no}번</span> ${esc(p.name)}</h2><p class="num"><b>${won(p.price)}</b></p>${p.info ? `<p class="sub">${esc(p.info)}</p>` : ''}${p.needs_note ? '<label>제품 이름<input id="n_n" maxlength="35" placeholder="방송에서 부른 이름 (예: 물결 원피스)" autocomplete="off"></label><label>컬러<input id="n_c" maxlength="20" placeholder="예: 블랙" autocomplete="off"></label>' : ''}${pair ? '<div id="two"></div>' : `<div class="opts" ${p.needs_note && only.length === 1 ? 'hidden' : ''}>${p.variants.map(v => `<button type="button" data-o="${v.id}" aria-pressed="${v.id === vid}" ${v.stock === 0 ? 'disabled' : ''}>${esc(v.name)}${v.stock === 0 ? ' 품절' : v.stock != null && v.stock <= 3 ? ` ${v.stock}개 남음` : ''}</button>`).join('')}</div>`}<div class="acts"><button type="button" data-x>닫기</button><button type="button" class="pri" id="add">담기</button></div>`);
+  if (pair) drawTwo();
   $('dlg').onclick = e => {
+    const tc = e.target.closest('[data-c]'), ts = e.target.closest('[data-s]'); if (pair && (tc || ts)) { if (tc) { col = cols[+tc.dataset.c]; if (siz && !(at(col, siz)?.stock !== 0 && at(col, siz))) siz = ''; } else siz = sizes[+ts.dataset.s]; drawTwo(); }
     const o = e.target.closest('[data-o]'); if (o) { vid = +o.dataset.o; $('dlg').querySelectorAll('[data-o]').forEach(b => b.setAttribute('aria-pressed', b === o)); }
-    if (e.target.closest('#add')) { if (!vid) return toast('옵션을 골라주세요.'); let note = ''; if (p.needs_note) { const n = tidy($('n_n').value), k = tidy($('n_c').value); if (!n) { $('n_n').focus(); return toast('제품 이름을 적어주세요.'); } if (!k) { $('n_c').focus(); return toast('컬러를 적어주세요.'); } note = `${n} / ${k}`; } const v = p.variants.find(v => v.id === vid), c = cart.find(c => c.v.id === vid && (c.note || '') === note); if (change(c || { p, v, qty: 0, note }, 1)) { $('dlg').close(); toast('담았어요.'); $('pick').value = ''; } }
+    if (e.target.closest('#add')) { if (!vid) return toast(!pair ? '옵션을 골라주세요.' : !col ? '컬러를 골라주세요.' : '사이즈를 골라주세요.'); let note = ''; if (p.needs_note) { const n = tidy($('n_n').value), k = tidy($('n_c').value); if (!n) { $('n_n').focus(); return toast('제품 이름을 적어주세요.'); } if (!k) { $('n_c').focus(); return toast('컬러를 적어주세요.'); } note = `${n} / ${k}`; } const v = p.variants.find(v => v.id === vid), c = cart.find(c => c.v.id === vid && (c.note || '') === note); if (change(c || { p, v, qty: 0, note }, 1)) { $('dlg').close(); toast('담았어요. 방송으로 돌아가셔도 돼요.'); $('pick').value = ''; } }
   };
 }
 function change(c, by) { const n = c.qty + by; if (by > 0 && (n > 30 || (c.v.stock != null && n > c.v.stock))) { toast('담을 수 있는 수량을 넘었어요.'); return false; } if (!cart.includes(c)) cart.push(c); c.qty = n; cart = cart.filter(c => c.qty > 0); rid = A.uuid(); draw(); return true; }
 $('dlg').addEventListener('click', e => { if (e.target.closest('[data-x]')) $('dlg').close(); });
+$('more').onclick = () => { shown += 24; drawGrid(); };
 $('grid').onclick = e => { const b = e.target.closest('[data-p]'); if (b) openProduct(S.products.find(p => p.id === +b.dataset.p)); };
 $('cart').onchange = e => { const i = +e.target.dataset.c; if (i) { e.target.checked ? skip.delete(i) : skip.add(i); rid = A.uuid(); pickMine(); } };
 $('nform').onsubmit = e => { e.preventDefault(); skip.clear(); loadMine(true).catch(x => toast(x.message)); };
@@ -63,7 +79,7 @@ async function sync() {
   if (!S || syncing || document.hidden || $('order').hidden || $('dlg').open || $('go').disabled) return; syncing = true;
   try {
     const was = S, r = await A.rpc('get_shop'); if (was !== S || $('dlg').open || $('go').disabled) return;
-    if (r.settings.mode !== shop.mode || r.live?.id !== S.live?.id) { cart = []; mine = []; rid = A.uuid(); return await load(); }
+    if (r.settings.mode !== shop.mode || r.live?.id !== S.live?.id) { cart = []; mine = []; kept = false; shown = 24; rid = A.uuid(); return await load(); }
     if (claim || JSON.stringify(r.products) === JSON.stringify(S.products)) return;
     // 담아 둔 상품이 가리키는 객체를 그대로 고쳐서 가격과 재고가 함께 바뀌게 함
     const money = goods(), old = S.products, fresh = r.products.filter(p => !old.some(o => o.id === p.id));
