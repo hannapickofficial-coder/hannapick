@@ -360,6 +360,38 @@ revoke execute on all functions in schema public from public, anon, authenticate
 grant execute on function nick_key(text), get_shop(), get_claims(text), get_benefit(text, text), check_coupon(text), is_combined(text, text, text, text), place_order(jsonb), lookup_order(text, text) to anon, authenticated;
 grant execute on function is_admin(), grant_credit(bigint, int), cancel_order(uuid), adjust_order(uuid, text, int, int, text), mark_paid(uuid, text), link_deposit(bigint, uuid[]) to authenticated;
 
+-- 지난번 배송지: 닉네임과 연락처가 모두 맞는 '결제완료' 주문만 씀. 화면에는 일부를 가려서 돌려주고, 전체 주소는 서버 안에서만 씀
+create function last_dest(p_nick text, p_phone text) returns orders language sql stable security definer set search_path = public as $$
+  select o from orders o
+  where o.phone = regexp_replace(coalesce(p_phone, ''), '\D', '', 'g') and nick_key(o.nickname) = nick_key(p_nick) and nick_key(p_nick) <> ''
+    and o.pay_status = 'paid' and o.zip ~ '^\d{5}$' and trim(o.addr1) <> '' and trim(o.recipient) <> ''
+  order by o.created_at desc limit 1
+$$;
+create function dest_island(o orders) returns boolean language sql stable security definer set search_path = public as $$
+  select o.ship_type = 'island' or is_island(o.zip) or o.addr1 ~ '^\s*제주' or o.addr1 ~ '울릉군'
+$$;
+create function get_last_address(p_nick text, p_phone text) returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare o orders; w text[]; n text;
+begin
+  o := last_dest(p_nick, p_phone); if o.id is null then return null; end if;
+  w := regexp_split_to_array(trim(o.addr1), '\s+'); n := trim(o.recipient);
+  return jsonb_build_object(
+    'name', case when length(n) <= 1 then '*' when length(n) = 2 then left(n, 1) || '*' else left(n, 1) || repeat('*', length(n) - 2) || right(n, 1) end,
+    'addr', case when cardinality(w) >= 3 then w[1] || ' ' || w[2] || ' ' || left(w[3], 2) || '○○' else left(trim(o.addr1), 4) || '○○' end,
+    'memo', trim(coalesce(o.memo, '')) <> '', 'island', dest_island(o),
+    'combined', parcel_of((select id from lives where is_open order by id desc limit 1), o.phone, o.recipient, o.zip, o.addr1 || o.addr2) is not null);
+end $$;
+-- 지난번 배송지로 주문: 주소만 서버에서 채우고 나머지 확인은 place_order가 그대로 함
+create function place_order_last(p jsonb) returns jsonb language plpgsql security definer set search_path = public as $$
+declare o orders;
+begin
+  o := last_dest(p->>'nickname', p->>'phone'); if o.id is null then raise exception 'NO_LAST'; end if;
+  return place_order(p || jsonb_build_object('recipient', o.recipient, 'zip', o.zip, 'addr1', o.addr1, 'addr2', o.addr2, 'source', 'web',
+    'memo', coalesce(nullif(trim(coalesce(p->>'memo', '')), ''), o.memo, ''), 'ship_type', case when dest_island(o) then 'island' else coalesce(p->>'ship_type', 'normal') end));
+end $$;
+revoke all on function last_dest(text, text), dest_island(orders), get_last_address(text, text), place_order_last(jsonb) from public, anon, authenticated;
+grant execute on function get_last_address(text, text), place_order_last(jsonb) to anon, authenticated;
+
 -- 상품 사진 보관함
 insert into storage.buckets (id, name, public) values ('products', 'products', true) on conflict do nothing;
 create policy products_admin on storage.objects for all to authenticated using (bucket_id = 'products' and is_admin()) with check (bucket_id = 'products' and is_admin());

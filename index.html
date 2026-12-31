@@ -55,7 +55,7 @@ main>section,#form>section{border-color:#e6d9c0;border-radius:4px}
 .pickno input{background:#000;color:var(--gold-l);border:1px solid var(--gold);box-shadow:inset 0 0 0 4px #000,inset 0 0 0 5px #6b5836;border-radius:4px;caret-color:var(--gold-l)}.pickno input::placeholder{color:#a8926a;font-size:26px;font-weight:600}
 .no{background:#000;color:var(--gold-l);border-radius:3px;font-size:20px}.card b{font-weight:600}
 #keep{margin-top:18px;padding:12px 14px;background:#fbf6ea;border:1px solid #e6d9c0;border-radius:4px;font-size:15px}#more{display:block;width:100%;margin-top:22px;min-height:50px;border-color:var(--gold)}#more[hidden]{display:none}
-.opts button{min-width:56px}.opts button[aria-pressed=true]{background:#000;color:var(--gold-l);border-color:#000}.optl{font-weight:600;margin-top:14px}.optl+.opts{margin:8px 0}
+.opts button{min-width:56px}.opts button[aria-pressed=true]{background:#000;color:var(--gold-l);border-color:#000}#lastbox{margin-top:16px;padding:14px 16px;border:1px solid var(--gold);border-radius:4px;background:#fbf6ea}#lastbox .acts{justify-content:flex-start;margin-top:12px}#lastbox+.f{margin-top:16px}#newaddr[hidden],#remrow[hidden]{display:none}.optl{font-weight:600;margin-top:14px}.optl+.opts{margin:8px 0}
 .done{background:#000 url(img/satin.jpg) center/cover;color:#f1e3c6;border:1px solid var(--gold);border-radius:4px;text-align:center;padding:22px}.done b{color:var(--gold-l)}
 #bar{background:#000 url(img/satin.jpg) center/cover;border-top:1px solid var(--gold)}#bar b{color:#fff}#bar .pri:enabled{background:var(--foil)}
 .fname{font-family:var(--serif);letter-spacing:.3em;margin-right:-.3em}
@@ -69,11 +69,11 @@ main>section,#form>section{border-color:#e6d9c0;border-radius:4px}
   <section id="notices"></section>
   <form id="form" novalidate>
     <section id="cartsec"><h2 id="carth">담은 상품</h2><div id="cart"></div></section>
-    <section><h2>주문하는 분</h2><div class="f"><div class="two"><label>라이브 닉네임<input id="nickname" maxlength="40" required></label><label>입금자명 <small>닉네임과 다를 때만</small><input id="depositor" maxlength="40"></label></div></div></section>
-    <section><h2>받는 곳</h2><div class="f"><div class="two"><label>받는분 이름<input id="recipient" maxlength="40" autocomplete="name" required></label><label>연락처<input id="phone" type="tel" inputmode="tel" maxlength="14" autocomplete="tel" placeholder="010-0000-0000" required></label></div>
+    <section><h2>주문하는 분</h2><div class="f"><div class="two"><label>라이브 닉네임<input id="nickname" maxlength="40" required></label><label>연락처<input id="phone" type="tel" inputmode="tel" maxlength="14" autocomplete="tel" placeholder="010-0000-0000" required></label></div><label>입금자명 <small>닉네임과 다를 때만</small><input id="depositor" maxlength="40"></label></div></section>
+    <section><h2>받는 곳</h2><div id="lastbox" role="status" hidden></div><div class="f"><div class="f" id="newaddr"><label>받는분 이름<input id="recipient" maxlength="40" autocomplete="name" required></label>
       <div class="zip"><label>우편번호<input id="zip" inputmode="numeric" maxlength="5" autocomplete="postal-code" required></label><button type="button" id="findzip">주소 찾기</button></div>
-      <label>주소<input id="addr1" maxlength="150" autocomplete="address-line1" required></label><label>상세주소<input id="addr2" maxlength="100" autocomplete="address-line2"></label><label>배송 메모 <small>선택</small><input id="memo" maxlength="100" placeholder="예) 문 앞에 놓아주세요"></label><label>한나픽에 요청사항 <small>선택</small><input id="request" maxlength="200"></label>
-      <label class="ck"><input type="checkbox" id="remember">이 휴대폰에 배송지 저장</label></div></section>
+      <label>주소<input id="addr1" maxlength="150" autocomplete="address-line1" required></label><label>상세주소<input id="addr2" maxlength="100" autocomplete="address-line2"></label></div><label>배송 메모 <small>선택</small><input id="memo" maxlength="100" placeholder="예) 문 앞에 놓아주세요"></label><label>한나픽에 요청사항 <small>선택</small><input id="request" maxlength="200"></label>
+      <label class="ck" id="remrow"><input type="checkbox" id="remember">이 휴대폰에 배송지 저장</label></div></section>
     <section><h2>배송비</h2><div class="ships num" id="ships" role="radiogroup" aria-label="배송비"></div><p class="sub" id="shipmsg"></p></section>
     <section><h2>결제 <small>계좌이체</small></h2><div class="f"><div class="zip"><label>쿠폰<input id="coupon" maxlength="30"></label><button type="button" id="usecoupon">적용</button></div><p id="couponmsg" class="sub" role="status" hidden></p></div>
       <div id="ben"></div><div class="sum num" id="sum"></div><details id="before" hidden><summary>결제 전에 확인해 주세요</summary><p></p></details><details><summary>개인정보 수집·이용 안내</summary><p id="privacy"></p></details><label class="ck"><input type="checkbox" id="agree">개인정보 수집·이용에 동의합니다</label><p class="err" id="err" role="alert"></p></section>
@@ -83,5 +83,5 @@ main>section,#form>section{border-color:#e6d9c0;border-radius:4px}
 <div id="bar" hidden><div class="wrap"><div class="num"><small id="barsub"></small><b id="bartot"></b></div><button class="pri" id="go">주문하기</button></div></div>
 <footer><div class="wrap sub"><p class="fname">한나픽</p><details id="bizbox" hidden><summary>사업자 정보</summary><div id="biz"></div></details></div></footer>
 <dialog id="dlg"></dialog><p id="toast" role="status" popover="manual"></p>
-<script src="config.js?v=12"></script><script src="lib.js?v=13"></script><script src="demo.js?v=12"></script><script src="vendor/supabase.js?v=12"></script><script src="api.js?v=13"></script><script src="shop.js?v=30"></script>
+<script src="config.js?v=12"></script><script src="lib.js?v=13"></script><script src="demo.js?v=13"></script><script src="vendor/supabase.js?v=12"></script><script src="api.js?v=14"></script><script src="shop.js?v=31"></script>
 </body></html>

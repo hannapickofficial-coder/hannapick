@@ -38,15 +38,27 @@ async function loadMine(tell) {
   pickMine(); if (tell && mine.length) $('cartsec').scrollIntoView({ behavior: 'smooth' });
 }
 const pickMine = () => { cart = mine.filter(c => !skip.has(c.id)).map(c => ({ p: c, v: { name: c.option }, qty: c.qty, claim: c.id })); draw(); };
+// 지난번 배송지: 서버가 일부를 가려서 알려주고, 주문할 때 전체 주소는 서버가 채움
+let past = null, usePast = false, pastKey = '';
+const isl = () => usePast ? past.island || island : island;
+function drawPast() {
+  const typed = $('zip').value || $('addr1').value; if (!past) usePast = false; $('lastbox').hidden = !past || (!usePast && !!typed); $('newaddr').hidden = usePast; $('remrow').hidden = usePast; $('memo').placeholder = usePast && past.memo ? '비워두면 지난번 메모 그대로' : '예) 문 앞에 놓아주세요';
+  if (past) $('lastbox').innerHTML = `<b>${usePast ? '지난번 배송지로 보내드려요' : '지난번 배송지가 있어요'}</b><p>${esc(past.name)} · ${esc(past.addr)}</p><p class="sub">개인정보 보호를 위해 일부만 보여드려요.</p><div class="acts">${usePast ? '<button type="button" data-past="0">다른 주소로 바꾸기</button>' : '<button type="button" class="pri" data-past="1">지난번 배송지로 보내기</button>'}</div>`;
+}
+$('lastbox').onclick = e => { const b = e.target.closest('[data-past]'); if (!b) return; usePast = b.dataset.past === '1'; combined = usePast && past.combined; rid = A.uuid(); drawPast(); draw(); if (!usePast) { checkParcel().catch(() => {}); $('recipient').focus(); } };
+async function checkPast(force) {
+  const n = $('nickname').value.trim(), p = L.digits($('phone').value), key = n && /^0\d{8,11}$/.test(p) ? n + '|' + p : ''; if (key === pastKey && !force) return; pastKey = key;
+  const r = key ? await A.rpc('get_last_address', { p_nick: n, p_phone: p }) : null; if (key !== pastKey) return; past = r; drawPast(); draw();
+}
 const goods = () => cart.reduce((s, c) => s + c.p.price * c.qty, 0);
 function draw() {
-  const q = L.quote(shop, goods(), $('zip').value, coupon, combined, island, useW, useC), n = cart.reduce((s, c) => s + c.qty, 0);
+  const q = L.quote(shop, goods(), usePast ? '' : $('zip').value, coupon, combined, isl(), useW, useC), n = cart.reduce((s, c) => s + c.qty, 0);
   $('cart').innerHTML = claim ? mine.map(c => `<div class="line">${img(c.image_url, '')}<div><b>${c.no}번 ${esc(c.name)}</b><br><span class="sub num">${esc(c.option)} · ${c.qty}개 · ${won(c.price * c.qty)}</span></div><label class="ck"><input type="checkbox" data-c="${c.id}" ${skip.has(c.id) ? '' : 'checked'}>주문</label></div>`).join('') || '<p class="sub" style="padding-top:8px">닉네임을 적으면 여기에 보여요.</p>' : cart.map((c, i) => `<div class="line">${img(c.p.image_url, '')}<div><b>${c.p.no}번 ${esc(c.p.name)}</b><br><span class="sub num">${esc(c.note || c.v.name)} · ${won(c.p.price * c.qty)}</span></div><div class="qty"><button type="button" data-q="${i},-1" aria-label="${c.qty === 1 ? '빼기' : '하나 줄이기'}">−</button><span class="num">${c.qty}</span><button type="button" data-q="${i},1" aria-label="하나 늘리기">+</button></div></div>`).join('') || '<p class="sub" style="padding-top:8px">위에서 상품 번호를 골라주세요.</p>';
   $('sum').innerHTML = `<span>상품</span><span>${won(q.goods)}</span><span>배송비 <small>${L.SHIP_TYPE[q.type]}</small></span><span>${q.shipping ? won(q.shipping) : won(0)}</span>${q.discount ? `<span>쿠폰</span><span>−${won(q.discount)}</span>` : ''}${q.credit ? `<span>적립금</span><span>−${won(q.credit)}</span>` : ''}<b>합계</b><b>${won(q.total)}</b>`;
   // 배송비: 주소와 금액에 맞는 것만 고를 수 있음
-  const forced = L.isIsland(shop, $('zip').value), zero = ['free', 'combined', 'welcome'].includes(q.type), rows = [['normal', '기본 배송', shop.fee, !zero && !forced], ['island', '제주·도서산간', shop.fee_island, !zero], q.type === 'welcome' ? ['welcome', '웰컴무배', 0, false] : q.type === 'free' ? ['free', '무료배송', 0, false] : ['combined', '오늘 합배송', 0, false]];
+  const forced = usePast ? past.island : L.isIsland(shop, $('zip').value), zero = ['free', 'combined', 'welcome'].includes(q.type), rows = [['normal', '기본 배송', shop.fee, !zero && !forced], ['island', '제주·도서산간', shop.fee_island, !zero], q.type === 'welcome' ? ['welcome', '웰컴무배', 0, false] : q.type === 'free' ? ['free', '무료배송', 0, false] : ['combined', '오늘 합배송', 0, false]];
   $('ships').innerHTML = rows.map(([k, t, f, on]) => `<label class="ck"><input type="radio" name="ship" value="${k}" ${q.type === k ? 'checked' : ''} ${on ? '' : 'disabled'}>${t}<b>${won(f)}</b></label>`).join('');
-  drawBen(q); $('shipmsg').textContent = q.type === 'welcome' ? '웰컴무배가 적용됐어요.' : combined ? '같은 라이브에서 같은 곳으로 주문하셔서 배송비를 받지 않아요.' : q.type === 'free' ? '무료배송이 적용됐어요.' : forced ? '우편번호가 도서산간이라 자동으로 골랐어요.' : n && q.goods < shop.free_over ? `${won(shop.free_over - q.goods)} 더 담으면 무료배송이에요. 오늘 같은 곳으로 먼저 주문하셨다면 합배송이 자동으로 선택돼요.` : `상품 금액 ${won(shop.free_over)} 이상은 무료배송이에요.`;
+  drawBen(q); $('shipmsg').textContent = q.type === 'welcome' ? '웰컴무배가 적용됐어요.' : combined ? '같은 라이브에서 같은 곳으로 주문하셔서 배송비를 받지 않아요.' : q.type === 'free' ? '무료배송이 적용됐어요.' : forced ? '주소가 도서산간이라 자동으로 골랐어요.' : n && q.goods < shop.free_over ? `${won(shop.free_over - q.goods)} 더 담으면 무료배송이에요. 오늘 같은 곳으로 먼저 주문하셨다면 합배송이 자동으로 선택돼요.` : `상품 금액 ${won(shop.free_over)} 이상은 무료배송이에요.`;
   $('bar').hidden = !n || $('order').hidden; $('bartot').textContent = won(q.total); $('barsub').textContent = `${n}개 · ${q.shipping ? '배송비 ' + won(q.shipping) + ' 포함' : combined ? '먼저 하신 주문과 합배송' : '무료배송'}`;
   keep(); return q;
 }
@@ -90,7 +102,7 @@ async function sync() {
 setInterval(() => sync().catch(() => {}), 15000);
 $('cart').onclick = e => { const b = e.target.closest('[data-q]'); if (b) { const [i, n] = b.dataset.q.split(',').map(Number); change(cart[i], n); } };
 let pt; $('pick').oninput = () => { clearTimeout(pt); $('pick').value = L.digits($('pick').value); const v = $('pick').value; if (!v || !S) return $('pickmsg').textContent = '번호를 적으면 바로 찾아드려요';
-  const p = S.products.find(p => p.no === +v); $('pickmsg').textContent = p ? `${p.name} · ${won(p.price)}` : `${v}번 상품은 아직 없어요`; if (p) pt = setTimeout(() => { $('pick').blur(); openProduct(p); }, 800); };
+  const p = S.products.find(p => p.no === +v); $('pickmsg').textContent = p ? `${p.name} · ${won(p.price)}` : `${v}번 상품은 아직 없어요`; if (p) pt = setTimeout(() => { $('pick').blur(); openProduct(p); }, 800); else pt = setTimeout(() => sync().then(() => { if ($('pick').value === v && S.products.some(p => p.no === +v)) $('pick').oninput(); }).catch(() => {}), 900); };
 // 웰컴무배·적립금: 관리자가 확인한 닉네임에게만 보임
 let benKey = '';
 function drawBen(q) {
@@ -105,7 +117,7 @@ async function checkBen() {
 }
 // 같은 라이브에서 같은 곳으로 먼저 주문했는지 확인
 async function checkParcel() {
-  await checkBen();
+  await checkBen(); await checkPast(usePast); if (usePast) { if (combined !== past.combined) { combined = past.combined; draw(); } return; }
   const g = k => $(k).value.trim(), ready = /^0\d{8,11}$/.test(L.digits(g('phone'))) && /^\d{5}$/.test(g('zip')) && g('recipient') && g('addr1');
   const r = ready ? await A.rpc('is_combined', { p_phone: g('phone'), p_name: g('recipient'), p_zip: g('zip'), p_addr: g('addr1') + g('addr2') }) : false; if (r !== combined) { combined = r; draw(); }
 }
@@ -128,15 +140,15 @@ const F = ['nickname', 'depositor', 'recipient', 'phone', 'zip', 'addr1', 'addr2
 const say = (m, id) => { $('err').textContent = m; if (m) { toast(m); if (id) { $(id).focus(); $(id).scrollIntoView({ block: 'center' }); } } };
 $('form').onsubmit = e => { e.preventDefault(); submit(); }; $('go').onclick = submit;
 async function submit() {
-  say(''); if (!cart.length) return say(claim ? '호명된 상품이 없어요. 닉네임을 확인해 주세요.' : '상품을 담아주세요.', claim ? 'mynick' : 'pick'); const miss = Object.keys(REQ).find(k => !$(k).value.trim()); if (miss) return say(REQ[miss], miss);
-  if (!/^0\d{8,11}$/.test(L.digits($('phone').value))) return say('연락처를 확인해 주세요.', 'phone'); if (!/^\d{5}$/.test($('zip').value)) return say('우편번호 5자리를 확인해 주세요.', 'zip');
+  say(''); if (!cart.length) return say(claim ? '호명된 상품이 없어요. 닉네임을 확인해 주세요.' : '상품을 담아주세요.', claim ? 'mynick' : 'pick'); const miss = Object.keys(REQ).find(k => (!usePast || k === 'nickname' || k === 'phone') && !$(k).value.trim()); if (miss) return say(REQ[miss], miss);
+  if (!/^0\d{8,11}$/.test(L.digits($('phone').value))) return say('연락처를 확인해 주세요.', 'phone'); if (!usePast && !/^\d{5}$/.test($('zip').value)) return say('우편번호 5자리를 확인해 주세요.', 'zip');
   if ($('coupon').value.trim() && coupon?.code.toUpperCase() !== $('coupon').value.trim().toUpperCase()) return say('쿠폰의 적용 버튼을 누르거나 칸을 비워주세요.', 'coupon');
   if (!$('agree').checked) return say('개인정보 수집에 동의해 주세요.', 'agree');
   const v = Object.fromEntries(F.map(k => [k, $(k).value.trim()])); $('go').disabled = true;
   try {
-    const was = draw().total; await checkParcel(); if (draw().total !== was) { rid = A.uuid(); return say(combined ? '먼저 하신 주문과 함께 보내드려서 배송비를 뺐어요. 금액을 확인하고 다시 눌러주세요.' : '금액이 바뀌었어요. 금액을 확인하고 다시 눌러주세요.'); }
-    const o = await A.rpc('place_order', { p: { ...v, ship_type: island ? 'island' : 'normal', use_welcome: useW, use_credit: useC, request: $('request').value.trim(), request_id: rid, coupon: coupon?.code || '', agree: true, expected_total: draw().total, ...(claim ? { claim_ids: cart.map(c => c.claim) } : { items: cart.map(c => ({ variant_id: c.v.id, qty: c.qty, ...(c.note ? { note: c.note } : {}) })) }) } });
-    store.set('hp-addr', $('remember').checked ? v : null); cart = []; mine = []; coupon = null; useW = false; useC = 0; benKey = ''; $('request').value = ''; $('coupon').value = ''; $('couponmsg').hidden = true; $('agree').checked = false; checkParcel().catch(() => {}); rid = A.uuid(); draw();
+    const was = draw().total, chose = usePast; await checkParcel(); if (chose && !usePast) return say('지난번 배송지를 찾지 못했어요. 주소를 새로 적어주세요.', 'recipient'); if (draw().total !== was) { rid = A.uuid(); return say(combined ? '먼저 하신 주문과 함께 보내드려서 배송비를 뺐어요. 금액을 확인하고 다시 눌러주세요.' : '금액이 바뀌었어요. 금액을 확인하고 다시 눌러주세요.'); }
+    const o = await A.rpc(usePast ? 'place_order_last' : 'place_order', { p: { ...(usePast ? { nickname: v.nickname, depositor: v.depositor, phone: v.phone, memo: v.memo } : v), ship_type: isl() ? 'island' : 'normal', use_welcome: useW, use_credit: useC, request: $('request').value.trim(), request_id: rid, coupon: coupon?.code || '', agree: true, expected_total: draw().total, ...(claim ? { claim_ids: cart.map(c => c.claim) } : { items: cart.map(c => ({ variant_id: c.v.id, qty: c.qty, ...(c.note ? { note: c.note } : {}) })) }) } });
+    if (!usePast) store.set('hp-addr', $('remember').checked ? v : null); cart = []; mine = []; coupon = null; useW = false; useC = 0; benKey = ''; $('request').value = ''; $('coupon').value = ''; $('couponmsg').hidden = true; $('agree').checked = false; checkParcel().catch(() => {}); rid = A.uuid(); draw();
     showBank(o, v.depositor || v.nickname); load();
   } catch (e) { say(e.message); if (claim) loadMine().catch(() => {}); } finally { $('go').disabled = false; }
 }

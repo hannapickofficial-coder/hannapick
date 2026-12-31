@@ -99,4 +99,14 @@ await db.exec("insert into products(live_id,no,name,price,needs_note) values(1,2
   await fails(place({ ...w, items: one(nv) }), /NEED_NOTE/); await fails(place({ ...w, items: [{ variant_id: nv, qty: 1, note: '   ' }] }), /NEED_NOTE/);
   const r = await place({ ...w, items: [{ variant_id: nv, qty: 1, note: '물결  원피스 / 블랙' }, { variant_id: nv, qty: 2, note: '니트 / 화이트' }] }); assert.equal(r.total, 64000);
   assert.deepEqual((await db.query('select option, qty from order_items where order_id=$1 order by qty', [r.id])).rows, [{ option: '물결 원피스 / 블랙', qty: 1 }, { option: '니트 / 화이트', qty: 2 }]); }
+
+// 지난번 배송지: 결제완료 주문만, 닉네임과 연락처가 모두 맞을 때만, 가려서
+{ const L1 = { nickname: '지난 손님', recipient: '김하나', phone: '01077778888', zip: '10110', addr1: '경기도 김포시 걸포1로 11', addr2: '101동 202호', memo: '문앞' }, get = (n, p) => as('anon', '', 'select get_last_address($1,$2) r', [n, p]).then(r => r[0].r);
+  const last = x => as('anon', '', 'select place_order_last($1::jsonb) r', [JSON.stringify({ request_id: crypto.randomUUID(), nickname: '지난손님', phone: '010-7777-8888', agree: true, items: one(2), ...x })]).then(r => r[0].r);
+  const o = await place({ ...L1, items: one(2) }); assert.equal(await get('지난손님', '01077778888'), null, '입금 전 주문은 쓰지 않음'); await fails(last({}), /NO_LAST/);
+  await db.query("update orders set pay_status='paid' where id=$1", [o.id]); const g = await get('지난손님', '010-7777-8888');
+  assert.equal(g.name, '김*나'); assert.equal(g.addr, '경기도 김포시 걸포○○'); assert.equal(g.combined, true); assert(!/101동|202|걸포1로|문앞|10110/.test(JSON.stringify(g)));
+  assert.equal(await get('다른사람', '01077778888'), null); assert.equal(await get('지난손님', '01000000000'), null); assert.equal(await get('', '01077778888'), null);
+  const n = await last({ expected_total: 99000 }), r = (await db.query('select * from orders where id=$1', [n.id])).rows[0]; assert.equal(r.addr2, '101동 202호'); assert.equal(r.memo, '문앞'); assert.equal(r.recipient, '김하나'); assert.equal(r.ship_type, 'combined'); assert(!/addr|recipient/.test(JSON.stringify(n)));
+  await fails(last({ agree: false }), /NEED_AGREE/); await fails(as('anon', '', "select last_dest('지난손님','01077778888')"), /permission/); }
 console.log('DB 테스트 통과');
