@@ -54,7 +54,7 @@ body{background:#f8f2e6}header .wrap{padding-top:26px}.mark{display:block;width:
 main>section,#form>section{border-color:#e6d9c0;border-radius:4px}
 .pickno input{background:#000;color:var(--gold-l);border:1px solid var(--gold);box-shadow:inset 0 0 0 4px #000,inset 0 0 0 5px #6b5836;border-radius:4px;caret-color:var(--gold-l)}.pickno input::placeholder{color:#a8926a;font-size:26px;font-weight:600}
 .no{background:#000;color:var(--gold-l);border-radius:3px;font-size:20px}.card b{font-weight:600}
-#keep{margin-top:18px;padding:12px 14px;background:#fbf6ea;border:1px solid #e6d9c0;border-radius:4px;font-size:15px}#more{display:block;width:100%;margin-top:22px;min-height:50px;border-color:var(--gold)}#more[hidden]{display:none}
+#money{margin-top:18px;border:1px solid var(--gold);border-radius:4px;padding:12px 14px}#money[hidden]{display:none}#money summary b{color:var(--gold-d)}#money .sub{margin-top:8px}#keep{margin-top:18px;padding:12px 14px;background:#fbf6ea;border:1px solid #e6d9c0;border-radius:4px;font-size:15px}#more{display:block;width:100%;margin-top:22px;min-height:50px;border-color:var(--gold)}#more[hidden]{display:none}
 .opts button{min-width:56px}.opts button[aria-pressed=true]{background:#000;color:var(--gold-l);border-color:#000}#lastbox{margin-top:16px;padding:14px 16px;border:1px solid var(--gold);border-radius:4px;background:#fbf6ea}#lastbox .acts{justify-content:flex-start;margin-top:12px}#lastbox+.f{margin-top:16px}#newaddr[hidden],#remrow[hidden]{display:none}.optl{font-weight:600;margin-top:14px}.optl+.opts{margin:8px 0}
 .done{background:#000 url(img/satin.jpg) center/cover;color:#f1e3c6;border:1px solid var(--gold);border-radius:4px;text-align:center;padding:22px}.done b{color:var(--gold-l)}
 #bar{background:#000 url(img/satin.jpg) center/cover;border-top:1px solid var(--gold)}#bar b{color:#fff}#bar .pri:enabled{background:var(--foil)}
@@ -65,7 +65,7 @@ main>section,#form>section{border-color:#e6d9c0;border-radius:4px}
 <nav role="tablist"><button role="tab" data-v="order" aria-selected="true">주문하기</button><button role="tab" data-v="lookup" aria-selected="false">주문조회</button></nav></div></header>
 <main class="wrap" id="order">
   <section id="nicksec" hidden><form id="nform"><label for="mynick"><h2>라이브 닉네임을 적어주세요</h2></label><div class="zip"><input id="mynick" maxlength="40" autocomplete="off" required><button class="pri">내 상품 보기</button></div></form><p id="nmsg" class="sub" role="status"></p></section>
-  <section id="picksec" hidden><div class="pickno"><input id="pick" inputmode="numeric" maxlength="4" aria-label="상품 번호" placeholder="번호"><div><h2>몇 번 상품이에요?</h2><p class="sub" id="pickmsg">번호를 적으면 바로 찾아드려요</p></div></div><p id="keep">방송을 보면서 <b>담기만</b> 하세요. 담은 상품은 이 휴대폰에 남아 있어서, 주소는 다 담은 뒤 한 번만 적으면 돼요.</p><div class="grid" id="grid"><p>상품을 불러오고 있어요.</p></div><button type="button" id="more" hidden></button></section>
+  <section id="picksec" hidden><div class="pickno"><input id="pick" inputmode="numeric" maxlength="4" aria-label="상품 번호" placeholder="번호"><div><h2>몇 번 상품이에요?</h2><p class="sub" id="pickmsg">번호를 적으면 바로 찾아드려요</p></div></div><details id="money" hidden><summary>아직 안 올라온 상품이에요? <b>금액으로 담기</b></summary><p class="sub">방송에서 부른 금액을 누르고 상품 이름, 컬러, 사이즈를 적어주세요.</p><div class="opts" id="mchips"></div></details><p id="keep">방송을 보면서 <b>담기만</b> 하세요. 담은 상품은 이 휴대폰에 남아 있어서, 주소는 다 담은 뒤 한 번만 적으면 돼요.</p><div class="grid" id="grid"><p>상품을 불러오고 있어요.</p></div><button type="button" id="more" hidden></button></section>
   <section id="notices"></section>
   <form id="form" novalidate>
     <section id="cartsec"><h2 id="carth">담은 상품</h2><div id="cart"></div></section>
@@ -83,5 +83,5 @@ main>section,#form>section{border-color:#e6d9c0;border-radius:4px}
 <div id="bar" hidden><div class="wrap"><div class="num"><small id="barsub"></small><b id="bartot"></b></div><button class="pri" id="go">주문하기</button></div></div>
 <footer><div class="wrap sub"><p class="fname">한나픽</p><details id="bizbox" hidden><summary>사업자 정보</summary><div id="biz"></div></details></div></footer>
 <dialog id="dlg"></dialog><p id="toast" role="status" popover="manual"></p>
-<script src="config.js?v=12"></script><script src="lib.js?v=13"></script><script src="demo.js?v=13"></script><script src="vendor/supabase.js?v=12"></script><script src="api.js?v=14"></script><script src="shop.js?v=31"></script>
+<script src="config.js?v=12"></script><script src="lib.js?v=13"></script><script src="demo.js?v=13"></script><script src="vendor/supabase.js?v=12"></script><script src="api.js?v=14"></script><script src="shop.js?v=32"></script>
 </body></html>
